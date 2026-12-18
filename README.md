@@ -4,6 +4,8 @@ Sturdy round basket, bin or tray for MultiBoard, openGrid, IKEA SKÅDIS and regu
 
 Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps, SKÅDIS hooks, openGrid snaps, Multibin Lite rails, Multiconnect slots and screws.
 
+`multiboard_generation` picks MultiBoard Simplicity plates (Dec 2026+, default) or original plates for the snaps, pegs and the MultiBoard bottom. A Simplicity MultiBoard bottom is 6.2 mm thick with a Medium (25 mm) or Large (50 mm) hole grid (`multiboard_plate_grid`).
+
 ## Folders
 
 | Path | Contents |

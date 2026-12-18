@@ -27,7 +27,7 @@ peg_spacing      = 0;
 // Mounting system
 mounting_system = "opengrid_snap"; // [pegs_round:Round pegs, pegs_multiboard:Multiboard pegs, push_fit_multiboard:Push-fit Multiboard (legacy), snaps_multiboard:MultiBoard snaps, hooks_skadis:SKADIS hooks, opengrid_snap:openGrid snap, rails_lite_multibin:Multibin Lite rails, multiconnect:Multiconnect slots, screws:Screws]
 
-// MultiBoard plate generation for snaps and pegs. Simplicity plates (Dec 2026+) need the new parts. Push-fit and the MultiBoard bottom still use the original geometry.
+// MultiBoard plate generation for snaps, pegs and the MultiBoard bottom. Simplicity plates (Dec 2026+) need the new parts. Push-fit still uses the original geometry.
 multiboard_generation = "simplicity"; // [simplicity:Simplicity (Dec 2026+), original:Original]
 
 // Maximise the number of fittings for the selected mounting system
@@ -51,6 +51,9 @@ extended_notch_depth = 20;
 
 // Choose your preferred bottom type
 bottom_type = "solid"; // [solid:Solid,honeycomb:Honeycomb,perforated:Perforated,multiboard:Multiboard]
+
+// Hole grid of a MultiBoard bottom on Simplicity plates: Medium (25 mm snap holes) or Large (50 mm snap holes). A Simplicity MultiBoard bottom is always 6.2 mm thick.
+multiboard_plate_grid = "medium"; // [medium:Medium (25 mm),large:Large (50 mm)]
 
 // Hole diameter for the perforated bottom type (mm)
 perforated_hole_diameter = 6;
@@ -178,7 +181,9 @@ effective_magnets = (bottom_type == "solid") ? magnets : 0;
 magnet_min_bottom = (effective_magnets == 0) ? 0 :
                     (magnet_mounting == "enclosed") ? magnet_cav_h + magnet_embed_depth + 0.2 :
                     /* top / bottom */                magnet_cav_h + 0.2;
-bottom_thickness_safe = (effective_magnets > 0) ? max(bottom_thickness, magnet_min_bottom) : bottom_thickness;
+multiboard_simplicity_plate_thickness = 6.2;
+bottom_thickness_safe = (bottom_type == "multiboard" && multiboard_generation == "simplicity") ? multiboard_simplicity_plate_thickness :
+                        (effective_magnets > 0) ? max(bottom_thickness, magnet_min_bottom) : bottom_thickness;
 height         = inner_height + bottom_thickness_safe;
 cube_height    = max((mounting_system == "screws") ? 50 : (mounting_system == "pegs_multiboard" && multiboard_generation == "simplicity") ? 37 : 35, height);  // cube height: total height with a minimum of 50 mm for screws, 37 mm for Simplicity PegClicks, otherwise 35 mm
 extended_notch_max_depth = inner_diameter + wall_thickness;
@@ -795,11 +800,12 @@ difference() {
         honeycomb_bottom_negative();
     else if (bottom_type == "perforated")
         perforated_bottom_negative();
-    else if (bottom_type == "multiboard")
+    else if (bottom_type == "multiboard" && multiboard_simplicity)
+        mb_simplicity_bottom_holes_negative();
+    else if (bottom_type == "multiboard") {
         multiboard_bottom_open_negative();
-
-    if (bottom_type == "multiboard")
         multiboard_bottom_holes_negative();
+    }
 
     // Magnet cavities in the bottom – hexagonal packing
     if (effective_magnets > 0) {
@@ -1072,6 +1078,98 @@ module snapConnectBacker(offset = 0, holdingTolerance=1, multiboard_snap_type="n
         }
     }
     
+}
+
+// --- MultiBoard Simplicity plate holes (measured from the official Medium and Large plates) ---
+// A Simplicity plate is solid and 6.2 thick with two kinds of holes. Both profiles are symmetric
+// around the middle of the plate, so either face can be the front. z = 0 is one face, z = 6.2 the other.
+// Snap holes are on the grid (25 Medium, 50 Large); thread holes sit half a pitch away.
+mb_plate_large = (multiboard_plate_grid == "large");
+mb_plate_pitch = mb_plate_large ? 50 : 25;
+mb_plate_snap_shift = mb_plate_large ? 12.5 : 0;  // a Large hole is a Medium hole with each quadrant moved out 12.5
+
+// Irregular octagon (flat sides at f, diagonal sides at f + 1), each quadrant moved out by s.
+function mb_hole_octagon(f, s = 0) = [for (p = mb_simplicity_octagon(f)) [p.x + sign(p.x) * s, p.y + sign(p.y) * s]];
+
+module mb_simplicity_snap_hole(s = 0) {
+    t = multiboard_simplicity_plate_thickness;
+    // [z, flat-side distance]: 45 degree entry chamfers, narrowest part 19.0 flat-to-flat
+    profile = [[-0.02, 10.7], [0, 10.68], [1.2, 9.5], [t - 1.2, 9.5], [t, 10.68], [t + 0.02, 10.7]];
+    for (i = [0:len(profile) - 2])
+        hull()
+            for (r = [profile[i], profile[i + 1]])
+                translate([0, 0, r[0]])
+                    linear_extrude(height = 0.01)
+                        polygon(mb_hole_octagon(r[1], s));
+    // V-groove in the four flat sides (21.4 flat-to-flat at the bottom), where the snaps click in
+    for (a = [0:90:270])
+        rotate([0, 0, a])
+            translate([s, 0, 0])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 2 * (5.4 + s), center = true)  // 0.05 past the corner, so the faces do not touch
+                        polygon([[9.0, 1.6], [9.5, 1.6], [10.7, 2.8], [10.7, 3.4], [9.5, 4.6], [9.0, 4.6]]);
+    // corner pockets (4.0 wide, 1.2 deep) for the ribs of the hooked snaps
+    for (q = [[1, 1], [-1, 1], [-1, -1], [1, -1]])
+        translate([q.x * s, q.y * s, 0])
+            rotate([0, 0, atan2(q.y, q.x)])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 4, center = true)
+                        polygon([[10, 1.7], [10.4, 1.7], [10.7, 2.0], [11.7, 2.0], [11.7, 4.2], [10.7, 4.2], [10.4, 4.5], [10, 4.5]]);
+}
+
+module mb_simplicity_thread_hole() {
+    t = multiboard_simplicity_plate_thickness;
+    $fn = 32;
+    // 9.35 counterbore, 45 degree chamfer down to the 6.0 minor diameter
+    rotate_extrude()
+        polygon([[0, -0.02], [4.675, -0.02], [4.675, 0.3], [3.0, 1.975], [3.0, t - 1.975], [4.675, t - 0.3], [4.675, t + 0.02], [0, t + 0.02]]);
+    // thread: 7.0 major diameter, pitch 3 (unchanged from the original plates)
+    if (!$preview)
+        intersection() {
+            translate([0, 0, -0.02])
+                cylinder(h = t + 0.04, r = 4);
+            translate([0, 0, -1.25])
+                multiboard_trapz_thread(7, 6, 0.77, 2.5, thread_len = t + 2.5, pitch = 3);
+        }
+}
+
+// All holes of a plate whose center area is within [-half_x, half_x] x [-half_y, half_y].
+module mb_simplicity_hole_grid(half_x, half_y) {
+    snap_r = 12 + mb_plate_snap_shift;
+    nx = ceil(half_x / mb_plate_pitch) + 1;
+    ny = ceil(half_y / mb_plate_pitch) + 1;
+    for (i = [-nx:nx], j = [-ny:ny]) {
+        if (abs(i * mb_plate_pitch) < half_x + snap_r && abs(j * mb_plate_pitch) < half_y + snap_r)
+            translate([i * mb_plate_pitch, j * mb_plate_pitch, 0])
+                mb_simplicity_snap_hole(mb_plate_snap_shift);
+        if (abs((i + 0.5) * mb_plate_pitch) < half_x + 5 && abs((j + 0.5) * mb_plate_pitch) < half_y + 5)
+            translate([(i + 0.5) * mb_plate_pitch, (j + 0.5) * mb_plate_pitch, 0])
+                mb_simplicity_thread_hole();
+    }
+}
+
+// Plate holes clipped to a rectangle, in the plate frame (z = 0 to 6.2).
+module mb_simplicity_holes_in_rect(half_x, half_y) {
+    if (half_x > 0 && half_y > 0)
+        intersection() {
+            translate([-half_x, -half_y, -0.01])
+                cube([2 * half_x, 2 * half_y, multiboard_simplicity_plate_thickness + 0.02]);
+            mb_simplicity_hole_grid(half_x, half_y);
+        }
+}
+
+// Simplicity MultiBoard bottom: a solid 6.2 plate with snap and thread holes, clipped to the bottom pattern area.
+module mb_simplicity_bottom_holes_negative() {
+    if (multiboard_fill_radius > 0)
+        difference() {
+            intersection() {
+                translate([0, 0, -0.01])
+                    cylinder(h = bottom_thickness_safe + 0.02, r = multiboard_fill_radius, $fn = 128);
+                mb_simplicity_hole_grid(multiboard_fill_radius, multiboard_fill_radius);
+            }
+            if (notch_enabled && extend_notch)
+                extended_notch_bottom_keepout_negative();
+        }
 }
 
 // --- MultiBoard Simplicity click snap (measured from the official Click Medium Snap 3017308) ---
