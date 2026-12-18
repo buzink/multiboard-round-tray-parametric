@@ -1,0 +1,46 @@
+# Round Tray - Parametric
+
+Sturdy round basket, bin or tray for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, written in OpenSCAD with BOSL2. Published on MakerWorld with the Parametric Model Maker (Customize).
+
+Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps, SKÅDIS hooks, openGrid snaps, Multibin Lite rails, Multiconnect slots and screws.
+
+## Folders
+
+| Path | Contents |
+|---|---|
+| `round_tray-v8.scad` | The model. Self-contained (only BOSL2), so it can be uploaded to MakerWorld as-is. |
+| `round_tray-v8.json` | OpenSCAD Customizer parameter sets for the model. |
+| `tools/` | `generate_round_tray_multi_plate_3mf.py` (batch export to multi-plate 3MF/STL), `compare_plates.py` and `inspect_3mf.py` (inspect a generated 3MF). `tools/debug/` holds old test and debug scripts. |
+| `templates/` | Bambu Studio project templates for the A1 and A1 mini, used by the generator. |
+| `images/` | MakerWorld images and their Photoshop sources. `_<mounting_system>.jpeg` are used by the generator for the export pages. |
+| `doc/` | MakerWorld descriptions, attachment guide and to-do list. |
+| `archive/` | Older versions (v1 to v7) and one-off scripts. |
+| `reference/` | Third-party models and libraries used as reference (not in git, because of their licenses). |
+| `export/` | Generated files (not in git). |
+| `tmp/` | Scratch files and old renders (not in git). |
+
+## Requirements
+
+- [OpenSCAD](https://openscad.org/) with [BOSL2](https://github.com/BelfrySCAD/BOSL2) installed in the library path
+- Python 3 with Pillow for the generator
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install pillow
+```
+
+## Generating exports
+
+```sh
+.venv/bin/python tools/generate_round_tray_multi_plate_3mf.py --batch --dryrun   # list the jobs
+.venv/bin/python tools/generate_round_tray_multi_plate_3mf.py --batch            # write export/3mf
+```
+
+Use `--help` for all options, such as `--export-format stl-folders` and `--single-method`. Sizes up to and including 140 mm go into `_small` files (A1 mini); larger sizes go into `_medium` files (A1).
+
+To check a generated 3MF:
+
+```sh
+.venv/bin/python tools/inspect_3mf.py export/3mf/<file>.3mf      # plates, objects and thumbnails
+.venv/bin/python tools/compare_plates.py export/3mf/<file>.3mf   # plate names and thumbnail sizes
+```
