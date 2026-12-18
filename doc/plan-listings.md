@@ -14,7 +14,8 @@ Then:
 3. Do everything in the step, then check **every acceptance criterion** of the step and
    the [general criteria](#general-acceptance-criteria) that apply.
 4. Only when all criteria pass: change `- [ ]` to `- [x]` for that step, add the date and
-   the result (listing URL, draft ID, commit) after it in the step's *Result* line, and
+   the result (listing URL, draft ID, commit, and the session's token usage, see
+   [Token estimate](#token-estimate)) after it in the step's *Result* line, and
    commit and push this file together with the step's changes (run `trail check` first).
 5. If a criterion fails and you cannot fix it: leave the step unchecked, write what is
    blocking under *Result*, commit and push, and tell the user.
@@ -22,6 +23,43 @@ Then:
    Publishing is the only part that needs the user; everything else runs on its own.
 7. End with a short summary in Dutch for the user: what was done, what was checked, and
    what the next step is.
+
+## Token estimate
+
+Measured in the session that made the snaps and PegClicks listings (OpenCode,
+claude-opus-5.5, no prompt caching reported, so every call re-sends the whole context of
+about 100-150k tokens):
+
+| Part (measured) | Model calls | Input tokens | Output tokens | Cost |
+|---|---|---|---|---|
+| Snaps listing, first one, incl. working out the pipeline and MakerWorld UI | ~140 | 15.8M | 69k | $71 |
+| PegClicks listing, pipeline known (prep + upload + publish) | ~65 | ~7M | ~40k | ~$30 |
+| v8 edit (links, real photos, profile names) | 55 | 6.1M | 26k | $27 |
+| Writing this plan | 20 | 2.5M | 37k | $12 |
+
+Estimate per step of this plan, each run in a new session (smaller context, and the
+tools from step 2 replace most of the manual work):
+
+| Step | Input tokens | Output tokens | Cost |
+|---|---|---|---|
+| Step 1 (check v8) | ~0.3M | ~3k | ~$1.5 |
+| Step 2 (tooling) | 3-5M | 40-60k | $15-25 |
+| Prepare a listing (odd steps 3-19) | 1.5-2.5M | 15-25k | $7-12 |
+| Upload and publish a listing (even steps 4-20) | 2.5-4M | 15-25k | $12-18 |
+| **One listing (prepare + upload)** | **4-6.5M** | **30-50k** | **$20-30** |
+| Step 21 (link everything) | 2-3M | 15k | $10-15 |
+| **Whole plan (9 listings)** | **~45-65M** | **~0.4M** | **~$200-300** |
+
+The upload step costs the most, because every MakerWorld browser call adds page text to
+the context. Keep browser output short (filter snapshots, return only what you need) and
+do the 16 profiles in one script. When a step is done, note its real usage in the
+*Result* line (`tokens: <input>M in / <output>k out, $<cost>`), so this estimate can be
+corrected. The numbers come from the OpenCode database:
+
+```sh
+sqlite3 ~/.local/share/opencode/opencode.db \
+  "select tokens_input, tokens_output, round(cost,2) from session_v2 where id='$OPENCODE_SESSION_ID'"
+```
 
 ## Listings
 
