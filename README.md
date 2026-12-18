@@ -38,7 +38,20 @@ python3 -m venv .venv
 .venv/bin/python tools/generate_round_tray_multi_plate_3mf.py --batch            # write export/3mf
 ```
 
-Use `--help` for all options, such as `--export-format stl-folders` and `--single-method`. Sizes up to and including 140 mm go into `_small` files (A1 mini); larger sizes go into `_medium` files (A1).
+Use `--help` for all options, such as `--export-format stl-folders`, `--single-method` and `--single-generation`. Sizes up to and including 140 mm go into `_small` files (A1 mini); larger sizes go into `_medium` files (A1).
+
+Profile images come from `images/_<method>[-<generation>][-notch].jpeg`; the most specific file that exists is used.
+
+## Per-connector MakerWorld listings
+
+Each connector type gets its own MakerWorld listing. `tools/make_listing_scad.py` writes a self-contained SCAD per listing to `export/listings/` with the connector settings fixed and the unrelated tabs hidden:
+
+```sh
+python3 tools/make_listing_scad.py --all
+.venv/bin/python tools/generate_round_tray_multi_plate_3mf.py --batch --single-method snaps_multiboard --single-generation simplicity
+```
+
+The listing description is in `doc/listing-<key>-description.html`.
 
 To check a generated 3MF:
 

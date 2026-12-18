@@ -380,9 +380,14 @@ def _write_job_html(job: Job, export_format: str) -> Path:
     )
 
     mount_system_normalized = _norm_mounting_method(job.mounting_method)
-    source_image_path = PROJECT_ROOT / "images" / f"_{_method_file_tag(mount_system_normalized, _job_generation(job))}.jpeg"
-    if not source_image_path.exists():
-        source_image_path = PROJECT_ROOT / "images" / f"_{mount_system_normalized}.jpeg"
+    method_tag = _method_file_tag(mount_system_normalized, _job_generation(job))
+    image_candidates = [f"_{method_tag}.jpeg", f"_{mount_system_normalized}.jpeg"]
+    if _has_notch(job):
+        image_candidates.insert(0, f"_{method_tag}-notch.jpeg")
+    source_image_path = next(
+        (PROJECT_ROOT / "images" / name for name in image_candidates if (PROJECT_ROOT / "images" / name).exists()),
+        PROJECT_ROOT / "images" / image_candidates[-1],
+    )
 
     if source_image_path.exists():
         social_image_path = _social_image_output_path(html_path)
@@ -1145,7 +1150,9 @@ def _parse_jobs(args: argparse.Namespace) -> list[Job]:
     ]
 
 
-def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> list[Job]:
+def _generate_batch_jobs(
+    export_dir: Path, single_method: str | None = None, single_generation: str | None = None
+) -> list[Job]:
     """Generate all combination jobs: all mounting methods × heights × notches × diameters."""
     all_methods = [
         "rails_lite_multibin",
@@ -1169,7 +1176,10 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
     medium_diameters = [d for d in diameters if d > 141]
     
     jobs: list[Job] = []
-    for method, generation in [(m, g) for m in methods for g in _generations_for_method(m)]:
+    combos = [(m, g) for m in methods for g in _generations_for_method(m)]
+    if single_generation:
+        combos = [(m, g) for m, g in combos if g == single_generation]
+    for method, generation in combos:
         tag = _method_file_tag(method, generation)
         for height in heights:
             for notch in notch_widths:
@@ -1247,6 +1257,11 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--single-method", help="Batch mode: generate only one mounting method (for testing)")
     parser.add_argument(
+        "--single-generation",
+        choices=list(MULTIBOARD_GENERATIONS),
+        help="Batch mode: generate only one MultiBoard plate generation (for a per-connector listing)",
+    )
+    parser.add_argument(
         "--project-template",
         choices=sorted(PROJECT_TEMPLATE_ALIASES.keys()),
         default="a1_mini",
@@ -1304,7 +1319,7 @@ def main() -> int:
     if args.batch:
         export_dir = PROJECT_ROOT / ("export/3mf" if args.export_format in {"3mf", "html-only"} else "export/stl")
         export_dir.mkdir(parents=True, exist_ok=True)
-        jobs = _generate_batch_jobs(export_dir, args.single_method)
+        jobs = _generate_batch_jobs(export_dir, args.single_method, args.single_generation)
 
         if args.export_format == "3mf" and not args.render_thumbnails:
             print(
