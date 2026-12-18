@@ -363,7 +363,59 @@ def _write_job_social_image(source_image_path: Path, output_image_path: Path, ti
     )
 
 
-def _write_job_html(job: Job, export_format: str) -> Path:
+PROFILE_RENDER_VIEWS = (-70, 110)  # camera z-rotation: front (notch side), back (connectors)
+PROFILE_RENDER_BACKGROUND = (255, 255, 229)  # OpenSCAD Cornfield background
+
+
+def _render_profile_image(scad_path: Path, job: Job, output_png: Path) -> None:
+    """Render a front and a back view of a typical tray of the job, side by side."""
+    diameters = sorted(job.inner_diameters)
+    diameter = diameters[len(diameters) // 2]
+    notch_width = _job_notch_widths(job)[job.inner_diameters.index(diameter)]
+    view_w, view_h = 800, 900
+    canvas = Image.new("RGB", (2 * view_w, 1200), PROFILE_RENDER_BACKGROUND)
+    for idx, rot_z in enumerate(PROFILE_RENDER_VIEWS):
+        view_png = output_png.with_name(f"{output_png.stem}_{idx}.png")
+        cmd = [
+            "openscad", "-o", str(view_png), "--render", "--autocenter", "--viewall",
+            "--colorscheme=Cornfield", f"--camera=0,0,0,62,0,{rot_z},0", f"--imgsize={view_w},{view_h}",
+            "-D", f'mounting_system="{job.mounting_method}"',
+            "-D", f'multiboard_generation="{_job_generation(job)}"',
+            "-D", f"inner_height={_float_text(job.inner_height)}",
+            "-D", f"inner_diameter={_float_text(diameter)}",
+            "-D", f"notch_width={_float_text(notch_width)}",
+            "-D", f"notch_enabled={'true' if notch_width > 0 else 'false'}",
+            str(scad_path),
+        ]
+        subprocess.run(cmd, check=True, capture_output=True)
+        with Image.open(view_png) as view:
+            canvas.paste(view.convert("RGB").crop((0, 60, view_w, view_h - 40)), (idx * view_w, 20))
+        view_png.unlink()
+
+    _, _, min_d, max_d = _diameter_range_text(job)
+    printer = "A1 mini and larger" if max_d <= 141 else "A1 and larger"
+    connector = {"pegs_multiboard": "PegClicks", "snaps_multiboard": "MultiBoard snaps"}.get(
+        _norm_mounting_method(job.mounting_method), _mounting_method_label(job.mounting_method)
+    )
+    lines = [
+        (f"{'Notch' if _has_notch(job) else 'No notch'}, height {_float_text(job.inner_height)} mm", 72, True),
+        (f"Inner diameters {min_d} to {max_d} mm, one size per plate", 46, False),
+        (f"{connector} for MultiBoard Simplicity, {printer}", 40, False),
+    ]
+    if _job_generation(job) != "simplicity":
+        lines[2] = (f"{_mounting_method_label(job.mounting_method, _job_generation(job))}, {printer}", 40, False)
+    draw = ImageDraw.Draw(canvas)
+    panel_top = 860
+    draw.rectangle([(0, panel_top), canvas.size], fill=(34, 34, 34))
+    y = panel_top + 50
+    for text, size, bold in lines:
+        font = _load_social_font(size, bold=bold)
+        draw.text((70, y), text, font=font, fill=(255, 255, 255) if bold else (215, 215, 215))
+        y += int(size * 1.45)
+    canvas.save(output_png)
+
+
+def _write_job_html(job: Job, export_format: str, render_scad: Path | None = None) -> Path:
     html_path = _html_output_path(job, export_format)
     title, description = _title_and_description(job)
     html_path.parent.mkdir(parents=True, exist_ok=True)
@@ -389,7 +441,15 @@ def _write_job_html(job: Job, export_format: str) -> Path:
         PROJECT_ROOT / "images" / image_candidates[-1],
     )
 
-    if source_image_path.exists():
+    if render_scad is not None:
+        social_image_path = _social_image_output_path(html_path)
+        render_png = html_path.with_name(f"{html_path.stem}__render.png")
+        _render_profile_image(render_scad, job, render_png)
+        with Image.open(render_png) as im:
+            im.convert("RGB").save(social_image_path, format="JPEG", quality=92, optimize=True)
+        render_png.unlink()
+        html_doc += f"  <img src=\"{social_image_path.name}\" alt=\"{mount_system_normalized} preview\">\n"
+    elif source_image_path.exists():
         social_image_path = _social_image_output_path(html_path)
         _write_job_social_image(source_image_path, social_image_path, title)
         html_doc += f"  <img src=\"{social_image_path.name}\" alt=\"{mount_system_normalized} preview\">\n"
@@ -1262,6 +1322,11 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         help="Batch mode: generate only one MultiBoard plate generation (for a per-connector listing)",
     )
     parser.add_argument(
+        "--profile-renders",
+        metavar="SCAD",
+        help="Make each profile image from renders of this SCAD (front and back view, name and sizes below) instead of a photo from images/",
+    )
+    parser.add_argument(
         "--project-template",
         choices=sorted(PROJECT_TEMPLATE_ALIASES.keys()),
         default="a1_mini",
@@ -1314,6 +1379,7 @@ def main() -> int:
         raise FileNotFoundError(f"SCAD file not found: {scad_path}")
 
     project_template = _resolve_project_template(args.project_template, args.project_template_file)
+    profile_render_scad = Path(args.profile_renders) if args.profile_renders else None
     
     # Batch mode
     if args.batch:
@@ -1356,16 +1422,16 @@ def main() -> int:
                 if job.project_template_alias is not None:
                     batch_template = _resolve_project_template(job.project_template_alias, None)
                 _run_job(scad_path, job, batch_template, render_thumbnails=args.render_thumbnails)
-                html_path = _write_job_html(job, args.export_format)
+                html_path = _write_job_html(job, args.export_format, profile_render_scad)
                 print(f"[{idx}/{len(jobs)}] Generated {job.output.name} with {len(job.inner_diameters)} plate(s)")
                 print(f"[{idx}/{len(jobs)}] Wrote {html_path.name}")
             elif args.export_format == "stl-folders":
                 stl_count = _run_job_stl_folder(scad_path, job)
-                html_path = _write_job_html(job, args.export_format)
+                html_path = _write_job_html(job, args.export_format, profile_render_scad)
                 print(f"[{idx}/{len(jobs)}] Generated {job.output.stem}/ with {stl_count} STL file(s)")
                 print(f"[{idx}/{len(jobs)}] Wrote {html_path.name}")
             else:
-                html_path = _write_job_html(job, args.export_format)
+                html_path = _write_job_html(job, args.export_format, profile_render_scad)
                 print(f"[{idx}/{len(jobs)}] Wrote {html_path.name}")
         return 0
     

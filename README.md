@@ -51,6 +51,8 @@ python3 tools/make_listing_scad.py --all
 .venv/bin/python tools/generate_round_tray_multi_plate_3mf.py --batch --single-method snaps_multiboard --single-generation simplicity
 ```
 
+Add `--profile-renders export/listings/round_tray-v9-<key>.scad` to make each profile image from a front and back render of that SCAD, with the name and sizes below it, instead of a photo from `images/` (used for the PegClicks listing).
+
 The listing description is in `doc/listing-<key>-description.html`.
 
 To check a generated 3MF:
