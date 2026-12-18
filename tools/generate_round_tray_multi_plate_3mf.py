@@ -67,6 +67,7 @@ class Job:
     inner_diameters: list[float]
     notch_widths: list[float] | None = None
     project_template_alias: str | None = None
+    multiboard_generation: str = "simplicity"
 
 
 @dataclass
@@ -111,6 +112,37 @@ def _norm_mounting_method(method: str) -> str:
     return aliases[key]
 
 
+# Mounting methods whose geometry depends on the MultiBoard plate generation.
+MULTIBOARD_GENERATIONS = ("simplicity", "original")
+GENERATION_DEPENDENT_METHODS = {"pegs_multiboard", "snaps_multiboard", "push_fit_multiboard"}
+ORIGINAL_ONLY_METHODS = {"push_fit_multiboard"}
+
+
+def _generations_for_method(method: str) -> list[str]:
+    """Generations to export for a mounting method in batch mode."""
+    method = _norm_mounting_method(method)
+    if method in ORIGINAL_ONLY_METHODS:
+        return ["original"]
+    if method in GENERATION_DEPENDENT_METHODS:
+        return list(MULTIBOARD_GENERATIONS)
+    return ["simplicity"]  # the generation does not change these methods
+
+
+def _job_generation(job: Job) -> str:
+    method = _norm_mounting_method(job.mounting_method)
+    if method in ORIGINAL_ONLY_METHODS:
+        return "original"
+    generation = job.multiboard_generation.strip().lower()
+    if generation not in MULTIBOARD_GENERATIONS:
+        raise ValueError(f"Unsupported multiboard_generation '{job.multiboard_generation}'. Valid values: simplicity, original")
+    return generation
+
+
+def _method_file_tag(method: str, generation: str) -> str:
+    method = _norm_mounting_method(method)
+    return f"{method}-{generation}" if method in GENERATION_DEPENDENT_METHODS else method
+
+
 def _float_text(value: float) -> str:
     text = f"{value:.6f}".rstrip("0").rstrip(".")
     return text if text else "0"
@@ -137,7 +169,7 @@ def _job_notch_widths(job: Job) -> list[float]:
     return [job.notch_width] * len(job.inner_diameters)
 
 
-def _mounting_method_label(method: str) -> str:
+def _mounting_method_label(method: str, generation: str | None = None) -> str:
     labels = {
         "rails_lite_multibin": "MultiBoard rails",
         "pegs_round": "Round Pegs",
@@ -149,7 +181,11 @@ def _mounting_method_label(method: str) -> str:
         "multiconnect": "MultiConnect slots",
         "screws": "Screws",
     }
-    return labels[_norm_mounting_method(method)]
+    method = _norm_mounting_method(method)
+    label = labels[method]
+    if generation and method in GENERATION_DEPENDENT_METHODS:
+        label += " (Simplicity)" if generation == "simplicity" else " (Original)"
+    return label
 
 
 def _has_notch(job: Job) -> bool:
@@ -174,7 +210,8 @@ def _diameter_range_text(job: Job) -> tuple[str, str, int, int]:
 
 
 def _title_and_description(job: Job) -> tuple[str, str]:
-    mounting_label = _mounting_method_label(job.mounting_method)
+    generation = _job_generation(job)
+    mounting_label = _mounting_method_label(job.mounting_method, generation)
     notch_label = "Notch" if _has_notch(job) else "No notch"
     height_text = _float_text(job.inner_height)
     size_compact, size_verbose, _, _ = _diameter_range_text(job)
@@ -184,6 +221,12 @@ def _title_and_description(job: Job) -> tuple[str, str]:
     description_lines = [
         "Round tray v9",
         mounting_label,
+    ]
+    if _norm_mounting_method(job.mounting_method) in GENERATION_DEPENDENT_METHODS:
+        description_lines.append(
+            "For MultiBoard Simplicity plates (Dec 2026+)" if generation == "simplicity" else "For original MultiBoard plates"
+        )
+    description_lines += [
         "Notch" if _has_notch(job) else "No notch",
         f"Height {height_text}mm",
         size_verbose,
@@ -270,7 +313,7 @@ def _write_job_social_image(source_image_path: Path, output_image_path: Path, ti
     title_font = _load_social_font(max(24, int(width * 0.048)), bold=True)
     badge_font = _load_social_font(max(14, int(width * 0.022)), bold=True)
 
-    badge_text = "ROUND TRAY V8"
+    badge_text = "ROUND TRAY V9"
     badge_bbox = draw.textbbox((0, 0), badge_text, font=badge_font)
     badge_w = (badge_bbox[2] - badge_bbox[0]) + 20
     badge_h = (badge_bbox[3] - badge_bbox[1]) + 14
@@ -337,8 +380,9 @@ def _write_job_html(job: Job, export_format: str) -> Path:
     )
 
     mount_system_normalized = _norm_mounting_method(job.mounting_method)
-    source_image_filename = f"_{mount_system_normalized}.jpeg"
-    source_image_path = PROJECT_ROOT / "images" / source_image_filename
+    source_image_path = PROJECT_ROOT / "images" / f"_{_method_file_tag(mount_system_normalized, _job_generation(job))}.jpeg"
+    if not source_image_path.exists():
+        source_image_path = PROJECT_ROOT / "images" / f"_{mount_system_normalized}.jpeg"
 
     if source_image_path.exists():
         social_image_path = _social_image_output_path(html_path)
@@ -366,6 +410,7 @@ def _render_variant_3mf(
     inner_height: float,
     inner_diameter: float,
     notch_width: float,
+    multiboard_generation: str,
 ) -> None:
     notch_enabled = notch_width > 0
     extended_notch_depth = notch_width / 2 if notch_width > 0 else 0
@@ -375,6 +420,8 @@ def _render_variant_3mf(
         str(output_3mf),
         "-D",
         f'mounting_system="{mounting_method}"',
+        "-D",
+        f'multiboard_generation="{multiboard_generation}"',
         "-D",
         f"inner_height={_float_text(inner_height)}",
         "-D",
@@ -401,6 +448,7 @@ def _render_variant_stl(
     inner_height: float,
     inner_diameter: float,
     notch_width: float,
+    multiboard_generation: str,
 ) -> None:
     notch_enabled = notch_width > 0
     extended_notch_depth = notch_width / 2 if notch_width > 0 else 0
@@ -410,6 +458,8 @@ def _render_variant_stl(
         str(output_stl),
         "-D",
         f'mounting_system="{mounting_method}"',
+        "-D",
+        f'multiboard_generation="{multiboard_generation}"',
         "-D",
         f"inner_height={_float_text(inner_height)}",
         "-D",
@@ -436,6 +486,7 @@ def _render_variant_png(
     inner_height: float,
     inner_diameter: float,
     notch_width: float,
+    multiboard_generation: str,
     img_width: int,
     img_height: int,
     camera_distance: float,
@@ -454,6 +505,8 @@ def _render_variant_png(
         f"{img_width},{img_height}",
         "-D",
         f'mounting_system="{mounting_method}"',
+        "-D",
+        f'multiboard_generation="{multiboard_generation}"',
         "-D",
         f"inner_height={_float_text(inner_height)}",
         "-D",
@@ -965,6 +1018,7 @@ def _run_job(scad_path: Path, job: Job, project_template: Path | None, render_th
                 scad_path=scad_path,
                 output_3mf=rendered_3mf,
                 mounting_method=mounting_method,
+                multiboard_generation=_job_generation(job),
                 inner_height=job.inner_height,
                 inner_diameter=diameter,
                 notch_width=notch_width,
@@ -976,6 +1030,7 @@ def _run_job(scad_path: Path, job: Job, project_template: Path | None, render_th
                     scad_path=scad_path,
                     output_png=preview_large,
                     mounting_method=mounting_method,
+                    multiboard_generation=_job_generation(job),
                     inner_height=job.inner_height,
                     inner_diameter=diameter,
                     notch_width=notch_width,
@@ -987,6 +1042,7 @@ def _run_job(scad_path: Path, job: Job, project_template: Path | None, render_th
                     scad_path=scad_path,
                     output_png=preview_small,
                     mounting_method=mounting_method,
+                    multiboard_generation=_job_generation(job),
                     inner_height=job.inner_height,
                     inner_diameter=diameter,
                     notch_width=notch_width,
@@ -1028,6 +1084,7 @@ def _run_job_stl_folder(scad_path: Path, job: Job) -> int:
             scad_path=scad_path,
             output_stl=output_dir / stl_name,
             mounting_method=mounting_method,
+            multiboard_generation=_job_generation(job),
             inner_height=job.inner_height,
             inner_diameter=diameter,
             notch_width=notch_width,
@@ -1070,6 +1127,7 @@ def _parse_jobs(args: argparse.Namespace) -> list[Job]:
                     notch_width=float(item["notch_width"]),
                     inner_diameters=[float(v) for v in item["inner_diameters"]],
                     notch_widths=[float(v) for v in item["notch_widths"]] if "notch_widths" in item else None,
+                    multiboard_generation=str(item.get("multiboard_generation", "simplicity")),
                 )
             )
         return jobs
@@ -1082,6 +1140,7 @@ def _parse_jobs(args: argparse.Namespace) -> list[Job]:
             inner_height=float(args.inner_height),
             notch_width=float(args.notch_width),
             inner_diameters=diameters,
+            multiboard_generation=args.multiboard_generation,
         )
     ]
 
@@ -1110,15 +1169,17 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
     medium_diameters = [d for d in diameters if d > 141]
     
     jobs: list[Job] = []
-    for method in methods:
+    for method, generation in [(m, g) for m in methods for g in _generations_for_method(m)]:
+        tag = _method_file_tag(method, generation)
         for height in heights:
             for notch in notch_widths:
                 if small_diameters:
-                    small_filename = f"round_tray-v9-{method}-h{int(height)}_small.3mf"
+                    small_filename = f"round_tray-v9-{tag}-h{int(height)}_small.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / small_filename,
                             mounting_method=method,
+                            multiboard_generation=generation,
                             inner_height=float(height),
                             notch_width=float(notch),
                             inner_diameters=small_diameters,
@@ -1126,11 +1187,12 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
                         )
                     )
 
-                    small_notch_filename = f"round_tray-v9-{method}-h{int(height)}-notch_small.3mf"
+                    small_notch_filename = f"round_tray-v9-{tag}-h{int(height)}-notch_small.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / small_notch_filename,
                             mounting_method=method,
+                            multiboard_generation=generation,
                             inner_height=float(height),
                             notch_width=float(notch),
                             inner_diameters=small_diameters,
@@ -1140,11 +1202,12 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
                     )
 
                 if medium_diameters:
-                    medium_filename = f"round_tray-v9-{method}-h{int(height)}_medium.3mf"
+                    medium_filename = f"round_tray-v9-{tag}-h{int(height)}_medium.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / medium_filename,
                             mounting_method=method,
+                            multiboard_generation=generation,
                             inner_height=float(height),
                             notch_width=float(notch),
                             inner_diameters=medium_diameters,
@@ -1152,11 +1215,12 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
                         )
                     )
 
-                    medium_notch_filename = f"round_tray-v9-{method}-h{int(height)}-notch_medium.3mf"
+                    medium_notch_filename = f"round_tray-v9-{tag}-h{int(height)}-notch_medium.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / medium_notch_filename,
                             mounting_method=method,
+                            multiboard_generation=generation,
                             inner_height=float(height),
                             notch_width=float(notch),
                             inner_diameters=medium_diameters,
@@ -1210,6 +1274,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output", help="Output 3MF path (single-job mode)")
     parser.add_argument("--mounting-method", help="Mounting method value (single-job mode)")
     parser.add_argument("--inner-height", type=float, help="Inner height in mm (single-job mode)")
+    parser.add_argument(
+        "--multiboard-generation",
+        choices=list(MULTIBOARD_GENERATIONS),
+        default="simplicity",
+        help="MultiBoard plate generation for snaps and pegs (single-job mode; push-fit is always original)",
+    )
     parser.add_argument("--notch-width", type=float, help="Notch width in mm; 0 disables notch (single-job mode)")
     parser.add_argument(
         "--inner-diameter",
