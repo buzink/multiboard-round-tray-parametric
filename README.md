@@ -8,13 +8,13 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 
 | Path | Contents |
 |---|---|
-| `round_tray-v8.scad` | The model. Self-contained (only BOSL2), so it can be uploaded to MakerWorld as-is. |
-| `round_tray-v8.json` | OpenSCAD Customizer parameter sets for the model. |
+| `round_tray-v9.scad` | The model. Self-contained (only BOSL2), so it can be uploaded to MakerWorld as-is. |
+| `round_tray-v9.json` | OpenSCAD Customizer parameter sets for the model. |
 | `tools/` | `generate_round_tray_multi_plate_3mf.py` (batch export to multi-plate 3MF/STL), `compare_plates.py` and `inspect_3mf.py` (inspect a generated 3MF). `tools/debug/` holds old test and debug scripts. |
 | `templates/` | Bambu Studio project templates for the A1 and A1 mini, used by the generator. |
 | `images/` | MakerWorld images and their Photoshop sources. `_<mounting_system>.jpeg` are used by the generator for the export pages. |
 | `doc/` | MakerWorld descriptions, attachment guide and to-do list. |
-| `archive/` | Older versions (v1 to v7) and one-off scripts. |
+| `archive/` | Older versions (v1 to v8) and one-off scripts. |
 | `reference/` | Third-party models and libraries used as reference (not in git, because of their licenses). |
 | `export/` | Generated files (not in git). |
 | `tmp/` | Scratch files and old renders (not in git). |

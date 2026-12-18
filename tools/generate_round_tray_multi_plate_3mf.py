@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate multi-plate 3MF files from round_tray-v8.scad.
+"""Generate multi-plate 3MF files from round_tray-v9.scad.
 
 Each plate contains exactly one object. The script renders each object variant via
 OpenSCAD to an intermediate 3MF, extracts the mesh, and assembles a combined 3MF
@@ -182,7 +182,7 @@ def _title_and_description(job: Job) -> tuple[str, str]:
     title = f"{mounting_label}, {notch_label}, Height {height_text}mm, Sizes {size_compact}"
 
     description_lines = [
-        "Round tray v8",
+        "Round tray v9",
         mounting_label,
         "Notch" if _has_notch(job) else "No notch",
         f"Height {height_text}mm",
@@ -1114,7 +1114,7 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
         for height in heights:
             for notch in notch_widths:
                 if small_diameters:
-                    small_filename = f"round_tray-v8-{method}-h{int(height)}_small.3mf"
+                    small_filename = f"round_tray-v9-{method}-h{int(height)}_small.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / small_filename,
@@ -1126,7 +1126,7 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
                         )
                     )
 
-                    small_notch_filename = f"round_tray-v8-{method}-h{int(height)}-notch_small.3mf"
+                    small_notch_filename = f"round_tray-v9-{method}-h{int(height)}-notch_small.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / small_notch_filename,
@@ -1140,7 +1140,7 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
                     )
 
                 if medium_diameters:
-                    medium_filename = f"round_tray-v8-{method}-h{int(height)}_medium.3mf"
+                    medium_filename = f"round_tray-v9-{method}-h{int(height)}_medium.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / medium_filename,
@@ -1152,7 +1152,7 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
                         )
                     )
 
-                    medium_notch_filename = f"round_tray-v8-{method}-h{int(height)}-notch_medium.3mf"
+                    medium_notch_filename = f"round_tray-v9-{method}-h{int(height)}-notch_medium.3mf"
                     jobs.append(
                         Job(
                             output=export_dir / medium_notch_filename,
@@ -1170,7 +1170,7 @@ def _generate_batch_jobs(export_dir: Path, single_method: str | None = None) -> 
 
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scad", default=str(PROJECT_ROOT / "round_tray-v8.scad"), help="Path to round_tray-v8.scad")
+    parser.add_argument("--scad", default=str(PROJECT_ROOT / "round_tray-v9.scad"), help="Path to round_tray-v9.scad")
     
     # Batch mode
     parser.add_argument("--batch", action="store_true", help="Generate all mounting methods, heights, and diameters")
