@@ -213,7 +213,7 @@ user's wishes):
 
 ### 8. Regular pegboard: upload and publish
 
-_Waits until the Simplicity snaps and PegClicks bin listings are published (see Priority at the top)._
+_Publish after the Simplicity snaps and PegClicks bin listings (see Priority at the top). The daily task `makerworld-concepten` makes the drafts in that order; see `doc/makerworld-upload-brief.md`._
 
 - [ ] As step 4 for `pegboard`.
   - Result: 2026-12-19: blocked. MakerWorld stopped slicing at the 11th 3MF with "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." (daily slice limit, reached after about 42 slices that night: openGrid 16, SKÅDIS 16, pegboard 10). No draft was saved (Next was not clicked); a partial upload may be left in the creator center. Retry from a fresh upload the next day; plan at most 2 listings (32 slices) per day.
