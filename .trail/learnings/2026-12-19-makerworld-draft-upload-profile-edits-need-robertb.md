@@ -3,11 +3,13 @@ title: "MakerWorld draft upload: profile edits need a page save, and the cover i
 author: RobertB
 date: 2026-12-19
 branch: main
-cost: { minutes: 1, tokens: 1065 }
+cost: { minutes: 28, tokens: 23334 }
 id: l-9c2e6bb9
 scope: repo
 status: active
 src: agent
+touches:
+  - doc/plan-listings.md
 ---
 
 ## Decided
@@ -23,3 +25,5 @@ src: agent
 - A Chrome extension ref only exists after a find/read_page call; predicting the next ref without a find fails.
 
 In the code: the drawer flow is open Edit row -> set name (native setter + input event) and description (ckeditorInstance.setData) -> upload image -> remove old images by src -> drawer Opslaan; page Opslaan at the end.
+- MakerWorld slices every uploaded 3MF and stops after about 42 slices per day with HTTP 400 "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." A listing has 16 profiles, so upload at most 2 listings per day; a third one fails halfway.
+- Chrome file_upload refuses a call over about 10.4 MB in total, also summed over one browser_batch.

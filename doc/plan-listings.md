@@ -50,6 +50,8 @@ tools from step 2 replace most of the manual work):
 | Step 21 (link everything) | 2-3M | 15k | $10-15 |
 | **Whole plan (9 listings)** | **~45-65M** | **~0.4M** | **~$200-300** |
 
+MakerWorld has a daily slice limit (hit at about 42 slices on 2026-12-19), so upload at most 2 listings per day.
+
 The upload step costs the most, because every MakerWorld browser call adds page text to
 the context. Keep browser output short (filter snapshots, return only what you need) and
 do the 16 profiles in one script. When a step is done, note its real usage in the
@@ -206,7 +208,7 @@ user's wishes):
 ### 8. Regular pegboard: upload and publish
 
 - [ ] As step 4 for `pegboard`.
-  - Result:
+  - Result: 2026-12-19: blocked. MakerWorld stopped slicing at the 11th 3MF with "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." (daily slice limit, reached after about 42 slices that night: openGrid 16, SKÅDIS 16, pegboard 10). No draft was saved (Next was not clicked); a partial upload may be left in the creator center. Retry from a fresh upload the next day; plan at most 2 listings (32 slices) per day.
 
 ### 9. Multibin Lite rails: prepare
 
