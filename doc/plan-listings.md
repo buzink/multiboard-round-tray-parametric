@@ -281,36 +281,63 @@ user's wishes):
   after asking the user; update `doc/communication-description-mw.html` the same way.
   Check that every new listing's "other round trays" link works. Fill in the live URLs in
   the [Listings](#listings) table.
+  - Prepared: the new first paragraph is in `doc/v8-links-paragraph.html`; replace each
+    `MODEL_ID_<key>` with the live model ID.
   - Acceptance: v8 page shows the links after review; every link opens the right listing.
   - Result:
 
 ## MakerWorld procedure
 
-Use the in-app browser (load the browser skill first). MakerWorld is in Dutch; the user
-is logged in. Steps of a draft: `https://makerworld.com/nl/my/creator-center/upload/<draftID>/{files,info,profiles,publish}`.
-Start a new draft at `https://makerworld.com/nl/my/creator-center/upload/new`.
+Updated 2026-12-19 after the openGrid and SKÅDIS drafts. MakerWorld is in Dutch.
 
-1. **Files:** upload the 16 3MF files through the drop zone input (`accept` starts with
-   `.3mf`, `multiple=true`), two at a time (5 MiB per upload call, 64 staged files per
-   tab; open a new tab if needed). Never use the per-row "Bestand vervangen" inputs.
-   Upload the listing SCAD and check *Open source*. Wait until all 16 are *Sliced*.
-2. **Info:** cover = `front-on-board.jpeg` (cover input, index 0). Real photos input
-   (index 3): the 3 photos. Model images input (index 4): renders and infographics, max 4
-   per call. Name with the native value setter plus an `input` event (`browser.fill`
-   appends). Category: type "Organizers" and click the option. Description:
-   `.ck-editor__editable`.ckeditorInstance.setData(html). Tags: click, fill, Enter, one
-   by one. Save ("Opslaan"), Next.
-3. **Profiles:** for every Edit button (scroll it into view first): drawer whose
-   innerText contains "Print profile name"; set name and description (ckeditor); upload
-   the profile's own `export/3mf/<file>.3mf__mw.jpeg` to the drawer's file input; remove
-   the default cover (the img with a 16-hex alt like `94af84caf0b0f836.jpeg`,
-   `button.picture-remove` a few parents up); "Opslaan" (last match in the drawer). Read
-   the plate count from the row ("14 Plates" = small, "6 Plates" = medium). Reload and
-   check all 16 names and images. Screenshot.
-4. **Publish:** check Original, Standard Digital File License, Public, Publish now. Save,
-   ask the user, then Publish. If Publish or Next does nothing, a toast at the top
-   explains why (for example "The model name is too long" or the missing real photos);
-   read it with `[role=alert], [role=status]`.
+**Limits:** MakerWorld slices every uploaded 3MF and stops after about 42 slices per day
+("slicelimiet bereikt"), so do at most **2 listings per day**. Chrome `file_upload` takes at most
+about 10 MB per call, also summed over one `browser_batch`.
 
-File inputs have no refs: give the input an `aria-label` and a visible style with
-`evaluate`, then `find` it and use `browser.files.upload`.
+**Browser:** use Claude in Chrome (the user is logged in there; the in-app browser was logged
+out). Open your own tab. Never click Publish without asking the user. A file input has no ref:
+give it an `aria-label` with `javascript_tool`, then `find` it (a ref exists only after a find).
+A Sonnet subagent can do one listing with this procedure (~190k subagent tokens, ~12% of a
+5-hour window).
+
+| Key | 3MF tag | Name | Board (profile text) | Connector (profile text) | Extra tags |
+|---|---|---|---|---|---|
+| `opengrid` | `opengrid_snap` | Round trays for openGrid (snaps) | openGrid boards | openGrid snaps | opengrid, opengrid snap |
+| `skadis` | `hooks_skadis` | Round trays for IKEA SKÅDIS (hooks) | IKEA SKÅDIS pegboards | SKÅDIS hooks | skadis, ikea skadis, pegboard |
+| `pegboard` | `pegs_round` | Round trays for regular pegboards (round pegs) | regular pegboards | round pegs | pegboard, pegboard storage, round pegs |
+| `multibin` | `rails_lite_multibin` | Round trays for MultiBoard (Multibin Lite rails) | MultiBoard | Multibin Lite rails | multiboard, multibin, multibin rails |
+| `multiconnect` | `multiconnect` | Round trays for Multiconnect (slots) | Multiconnect rails and boards | Multiconnect slots | multiconnect, multiconnect slot |
+| `screws` | `screws` | Round trays for screw mounting | any wall or board | screw holes | wall mount, screw mount |
+| `snaps-original` | `snaps_multiboard-original` | Round trays for original MultiBoard (snaps) | original MultiBoard plates | MultiBoard snaps | multiboard, multiboard snap |
+| `pegs-original` | `pegs_multiboard-original` | Round trays for original MultiBoard (pegs) | original MultiBoard plates | MultiBoard pegs | multiboard, multiboard pegs |
+| `pushfit` | `push_fit_multiboard-original` | Round trays for original MultiBoard (push-fit) | original MultiBoard plates | push-fit connectors | multiboard, push fit |
+
+Every listing also gets the tags `round tray`, `bin`, `organizer`, `wall storage`, `parametric`.
+
+1. **Files** (`https://makerworld.com/nl/my/creator-center/upload/new`): label the input whose
+   `accept` starts with `.3mf` and `multiple=true` (drop zone; never the per-row "Bestand
+   vervangen" inputs) and the `.3ds` input (source files). Upload the 16 3MF files 4 per call in
+   this order: h3_small, h3_medium, h3-notch_small, h3-notch_medium, then the same for h20, h40,
+   h100. The profile rows keep this order, and step 3 relies on it. Upload the listing SCAD to
+   source files ("Open source" is checked by default). Wait until the page shows 16x "Sliced"
+   (JS waits of at most 35 s; a call times out at 45 s). Next; the URL now has the draft ID.
+2. **Info:** file inputs [0] cover, [3] real photos, [4] model images. Cover
+   `front-on-board.jpeg`, then click "Indienen" in the crop dialog. Real photos: the 3 photos.
+   Model images: the 5 renders and 3 infographics, 4 per call (expect 11/16). Name with the
+   native value setter plus an `input` event. Description: fetch
+   `https://raw.githubusercontent.com/buzink/multiboard-round-tray-parametric/main/doc/listing-<key>-description.html`
+   in the page and `ckeditorInstance.setData()` it (so push the description first). Category:
+   click the combobox, type "Organizers", click the option. Tags: type, wait 1 s, Enter, wait
+   1 s (without waits the tags merge into one chip). "Opslaan", then Next.
+3. **Profiles:** paste `tools/makerworld_profiles.js` after
+   `window.__cfg = {board, connector, tag}` and call `await __open(0)`. Per profile i: `find`
+   "PROFILEIMG file input", `file_upload` `export/3mf/<__order[i]>.3mf__mw.jpeg`, then
+   `await __step(i+1)` (removes only the images that were there before the upload, i.e. the
+   default cover, saves the drawer, opens the next). Expect "1 left, old remaining: 0" and
+   "saved". If the drawer stays open, click its "Opslaan" with a real mouse click. At the end
+   call `await __pageSave()`: **the drawer save alone is lost on reload.** Reload and check all
+   16 names, plate counts (14 small, 6 medium), descriptions and that the image is the render,
+   not the cover photo. Screenshot.
+4. **Publish settings:** Original, Standard Digital File License, Public and Publish now are the
+   defaults; check them, click "Opslaan" only, and ask the user before Publish. If Publish or
+   Next does nothing, read the toast with `[role=alert], [role=status]`.
