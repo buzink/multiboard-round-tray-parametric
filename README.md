@@ -12,6 +12,7 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 |---|---|
 | `round_tray-v9.scad` | The model. Self-contained (only BOSL2), so it can be uploaded to MakerWorld as-is. |
 | `round_tray-v9.json` | OpenSCAD Customizer parameter sets for the model. |
+| `public/` | Web customizer (gallery, customizer page, `models.json`). Built into `_site/` by `tools/web/build.mjs` and deployed to GitHub Pages. |
 | `tools/` | `generate_round_tray_multi_plate_3mf.py` (batch export to multi-plate 3MF/STL), `compare_plates.py` and `inspect_3mf.py` (inspect a generated 3MF). `tools/debug/` holds old test and debug scripts. |
 | `templates/` | Bambu Studio project templates for the A1 and A1 mini, used by the generator. |
 | `images/` | MakerWorld images and their Photoshop sources. `_<mounting_system>.jpeg` are used by the generator for the export pages. |
@@ -30,6 +31,19 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 python3 -m venv .venv
 .venv/bin/pip install pillow
 ```
+
+## Web customizer
+
+`public/` is a static web customizer: OpenSCAD runs in the browser as WebAssembly, so the site needs no server and is hosted on GitHub Pages. The form is built from the model's own Customizer comments (groups, dropdowns, ranges), with presets, share links (the changed settings sit in the URL), and STL/3MF download.
+
+```sh
+node tools/web/build.mjs --serve   # build _site/ and serve it on http://localhost:8080
+```
+
+- **Add a model:** add an entry to `public/models.json` with the `.scad` file, presets, image and the library versions it needs (`"libraries": { "BOSL2": "v2.0.717" }`). The build downloads each library version once into `.cache/web/`. `visibility` hides settings that do not apply (for example the screw tweaks when the mounting system is not screws); `openGroups` lists the groups that start open.
+- **Pin BOSL2 to the version you test with.** The model fails with BOSL2 v2.0.782 (the openGrid snaps hit an assertion), so the site uses v2.0.717, the version installed locally.
+- **Deploy:** `.github/workflows/pages.yml` builds and deploys on every push to `main` that touches the site or a model. In the repository settings, set Pages > Source to "GitHub Actions" once.
+- **Other repositories** (such as the rectangular bins): copy `public/`, `tools/web/` and the workflow, then edit `models.json`.
 
 ## Generating exports
 

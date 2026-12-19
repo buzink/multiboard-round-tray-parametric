@@ -45,3 +45,7 @@ Thumbs.db
 ####################
 __pycache__/
 *.pyc
+
+# Web customizer build output and download cache
+_site/
+.cache/
