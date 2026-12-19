@@ -194,8 +194,8 @@ user's wishes):
 
 ### 6. SKÅDIS: upload and publish
 
-- [ ] As step 4 for `skadis`.
-  - Result:
+- [x] As step 4 for `skadis`.
+  - Result: 2026-12-19: draft 11261788 ready (https://makerworld.com/nl/my/creator-center/upload/11261788/publish), NOT published yet: waiting for the user. Made by a Sonnet subagent in Claude in Chrome (~190k subagent tokens); names, descriptions and own images of the profiles checked after reload.
 
 ### 7. Regular pegboard: prepare
 
