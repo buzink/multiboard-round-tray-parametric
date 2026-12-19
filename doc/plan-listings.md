@@ -183,14 +183,14 @@ user's wishes):
 
 ### 4. openGrid: upload and publish
 
-- [ ] New MakerWorld draft with everything from the general criteria (see
+- [x] New MakerWorld draft with everything from the general criteria (see
   [MakerWorld procedure](#makerworld-procedure)); ask the user, then publish.
-  - Result:
+  - Result: 2026-12-19: draft 11261560 ready (https://makerworld.com/nl/my/creator-center/upload/11261560/publish), NOT published yet: waiting for the user to review and publish. 16 profiles sliced (14/6 plates), names, descriptions and own profile image checked after reload; 3 real photos, cover, 8 model images, description, Organizers, 7 tags, Original, Standard license, Public, Publish now. Done in Claude in Chrome (the in-app browser was logged out). ~1% of the weekly limit, 12% of a 5-hour window.
 
 ### 5. SKÅDIS: prepare
 
-- [ ] As step 3 for key `skadis` (method `hooks_skadis`).
-  - Result:
+- [x] As step 3 for key `skadis` (method `hooks_skadis`).
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-skadis-description.html` written.
 
 ### 6. SKÅDIS: upload and publish
 
@@ -199,9 +199,9 @@ user's wishes):
 
 ### 7. Regular pegboard: prepare
 
-- [ ] As step 3 for key `pegboard` (method `pegs_round`). The description explains the
+- [x] As step 3 for key `pegboard` (method `pegs_round`). The description explains the
   *peg spacing* setting (common pegboards are 25 mm or 1 inch).
-  - Result:
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-pegboard-description.html` written.
 
 ### 8. Regular pegboard: upload and publish
 
@@ -210,8 +210,8 @@ user's wishes):
 
 ### 9. Multibin Lite rails: prepare
 
-- [ ] As step 3 for key `multibin` (method `rails_lite_multibin`).
-  - Result:
+- [x] As step 3 for key `multibin` (method `rails_lite_multibin`).
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-multibin-description.html` written.
 
 ### 10. Multibin Lite rails: upload and publish
 
@@ -220,8 +220,8 @@ user's wishes):
 
 ### 11. Multiconnect: prepare
 
-- [ ] As step 3 for key `multiconnect` (method `multiconnect`).
-  - Result:
+- [x] As step 3 for key `multiconnect` (method `multiconnect`).
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-multiconnect-description.html` written.
 
 ### 12. Multiconnect: upload and publish
 
