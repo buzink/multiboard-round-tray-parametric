@@ -4,6 +4,12 @@ Goal: every connector of `round_tray-v9.scad` gets its own MakerWorld listing, l
 two that are already live (MultiBoard Simplicity snaps and PegClicks). The old v8 listing
 stays online and links to all new listings.
 
+**Priority (user, 2026-12-19):** the rectangular bin listings for MultiBoard Simplicity
+(snaps and PegClicks, steps 6 and 7 of `doc/plan-listings.md` in
+[multiboard-bin-parametric](https://github.com/buzink/multiboard-bin-parametric)) go first.
+The remaining round tray uploads (step 8 and on) wait until those two bin listings are
+published, because both repos share MakerWorld's daily slice limit.
+
 ## How to run this plan
 
 The user only says **"voer volgende stap in plan uit"** (run the next step of the plan).
@@ -206,6 +212,8 @@ user's wishes):
   - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-pegboard-description.html` written.
 
 ### 8. Regular pegboard: upload and publish
+
+_Waits until the Simplicity snaps and PegClicks bin listings are published (see Priority at the top)._
 
 - [ ] As step 4 for `pegboard`.
   - Result: 2026-12-19: blocked. MakerWorld stopped slicing at the 11th 3MF with "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." (daily slice limit, reached after about 42 slices that night: openGrid 16, SKÅDIS 16, pegboard 10). No draft was saved (Next was not clicked); a partial upload may be left in the creator center. Retry from a fresh upload the next day; plan at most 2 listings (32 slices) per day.
