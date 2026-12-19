@@ -1,71 +1,29 @@
 {
     "fileFormatVersion": "1",
     "parameterSets": {
-        "New set 1": {
-            "bottom_thickness": "3",
+        "Small parts cup": {
+            "inner_diameter": "50",
+            "inner_height": "35",
             "bottom_type": "solid",
-            "extend_notch": "false",
-            "extended_notch_depth": "20",
-            "holdingTolerance": "1",
-            "inner_diameter": "63.4",
-            "inner_height": "10",
-            "magnet_height": "2",
-            "magnet_mounting": "top",
-            "magnet_width": "6",
-            "magnets": "0",
-            "maximize_mounting_fittings": "false",
-            "mounting_system": "snaps_multiboard",
-            "multiboard_generation": "simplicity",
-            "multiboard_plate_grid": "medium",
-            "multiboard_simplicity_top_snap": "hooked",
-            "multiboard_snap_type": "moderate_weight",
-            "notch_enabled": "false",
-            "opengrid_snap_body": "Symmetric",
-            "opengrid_snap_thickness": "6.7999999999999998",
-            "peg_spacing": "0",
-            "perforated_hole_diameter": "6",
-            "perforated_wall_width": "3.6000000000000001",
-            "screw_head_width": "15",
-            "screw_width": "6",
-            "slot_dimple_scale": "1",
-            "slot_quick_release": "false",
-            "slot_tolerance": "1",
-            "wall_thickness": "3"
+            "magnets": "0"
         },
-        "New set 2": {
-            "bottom_thickness": "3",
-            "bottom_type": "solid",
-            "extend_notch": "false",
-            "extended_notch_depth": "20",
-            "holdingTolerance": "1",
-            "inner_diameter": "125.40000000000001",
+        "Pen and brush cup": {
+            "inner_diameter": "70",
+            "inner_height": "90",
+            "bottom_type": "perforated",
+            "magnets": "0"
+        },
+        "Spray can or bottle holder": {
+            "inner_diameter": "78",
+            "inner_height": "60",
+            "bottom_type": "honeycomb",
+            "magnets": "0"
+        },
+        "Flat magnetic tray": {
+            "inner_diameter": "125.4",
             "inner_height": "20",
-            "magnet_embed_depth": "0.40000000000000002",
-            "magnet_height": "2",
-            "magnet_mounting": "top",
-            "magnet_side_clearance": "0.10000000000000001",
-            "magnet_top_clearance": "0.20000000000000001",
-            "magnet_width": "8",
-            "magnets": "7",
-            "maximize_mounting_fittings": "false",
-            "mounting_system": "opengrid_snap",
-            "multiboard_generation": "simplicity",
-            "multiboard_plate_grid": "medium",
-            "multiboard_simplicity_top_snap": "hooked",
-            "multiboard_snap_type": "moderate_weight",
-            "notch_enabled": "false",
-            "notch_width": "20",
-            "opengrid_snap_body": "Directional",
-            "opengrid_snap_thickness": "6.7999999999999998",
-            "peg_spacing": "0",
-            "perforated_hole_diameter": "6",
-            "perforated_wall_width": "3.6000000000000001",
-            "screw_head_width": "15",
-            "screw_width": "6",
-            "slot_dimple_scale": "1",
-            "slot_quick_release": "false",
-            "slot_tolerance": "1.0250000000000001",
-            "wall_thickness": "3"
+            "bottom_type": "solid",
+            "magnets": "6"
         }
     }
 }
