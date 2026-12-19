@@ -230,9 +230,9 @@ user's wishes):
 
 ### 13. Screws: prepare
 
-- [ ] As step 3 for key `screws` (method `screws`). The description explains screw
+- [x] As step 3 for key `screws` (method `screws`). The description explains screw
   hole, screw head and spacing.
-  - Result:
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-screws-description.html` written.
 
 ### 14. Screws: upload and publish
 
@@ -241,9 +241,9 @@ user's wishes):
 
 ### 15. Original MultiBoard snaps: prepare
 
-- [ ] As step 3 for key `snaps-original` (method `snaps_multiboard`, add
+- [x] As step 3 for key `snaps-original` (method `snaps_multiboard`, add
   `--single-generation original`).
-  - Result:
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-snaps-original-description.html` written.
 
 ### 16. Original MultiBoard snaps: upload and publish
 
@@ -252,9 +252,9 @@ user's wishes):
 
 ### 17. Original MultiBoard pegs: prepare
 
-- [ ] As step 3 for key `pegs-original` (method `pegs_multiboard`, add
+- [x] As step 3 for key `pegs-original` (method `pegs_multiboard`, add
   `--single-generation original`).
-  - Result:
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-pegs-original-description.html` written.
 
 ### 18. Original MultiBoard pegs: upload and publish
 
@@ -263,9 +263,9 @@ user's wishes):
 
 ### 19. Original MultiBoard push-fit: prepare
 
-- [ ] As step 3 for key `pushfit` (method `push_fit_multiboard`; it is original-only, so
+- [x] As step 3 for key `pushfit` (method `push_fit_multiboard`; it is original-only, so
   `--single-generation original`).
-  - Result:
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-pushfit-description.html` written.
 
 ### 20. Original MultiBoard push-fit: upload and publish
 
