@@ -53,6 +53,28 @@ python3 tools/make_listing_scad.py --all
 
 Add `--profile-renders export/listings/round_tray-v9-<key>.scad` to make each profile image from a front and back render of that SCAD, with the name and sizes below it, instead of a photo from `images/` (used for the PegClicks listing).
 
+Listing keys and their `--single-method` (and `--single-generation`):
+
+| Key | Method | Generation |
+|---|---|---|
+| `snaps` | `snaps_multiboard` | `simplicity` |
+| `pegclicks` | `pegs_multiboard` | `simplicity` |
+| `opengrid` | `opengrid_snap` | - |
+| `skadis` | `hooks_skadis` | - |
+| `pegboard` | `pegs_round` | - |
+| `multibin` | `rails_lite_multibin` | - |
+| `multiconnect` | `multiconnect` | - |
+| `screws` | `screws` | - |
+| `snaps-original` | `snaps_multiboard` | `original` |
+| `pegs-original` | `pegs_multiboard` | `original` |
+| `pushfit` | `push_fit_multiboard` | `original` |
+
+`tools/render_listing_images.py <key>` renders the five listing images (hero, back, tall front, notch front, bottom; 1600x1200, Cornfield colors) to `export/listings/<key>/images/`, copies the real photos and infographics next to them, and writes a contact sheet to `tmp/listing_<key>/contact.jpg`:
+
+```sh
+.venv/bin/python tools/render_listing_images.py opengrid
+```
+
 The listing description is in `doc/listing-<key>-description.html`. The plan and checklist for the remaining listings is `doc/plan-listings.md`; the real photos for all listings are in `images/photos/`.
 
 To check a generated 3MF:

@@ -48,6 +48,64 @@ LISTINGS = {
         },
         "keep_tabs": [],
     },
+    "opengrid": {
+        "title": "Round Tray - Parametric - openGrid snaps",
+        "fixed": {"mounting_system": '"opengrid_snap"', "peg_spacing": "0"},
+        "keep_tabs": ["openGrid snap tweaks"],
+    },
+    "skadis": {
+        "title": "Round Tray - Parametric - IKEA SKADIS hooks",
+        "fixed": {"mounting_system": '"hooks_skadis"', "peg_spacing": "0"},
+        "keep_tabs": [],
+    },
+    "pegboard": {
+        "title": "Round Tray - Parametric - regular pegboard (round pegs)",
+        "fixed": {"mounting_system": '"pegs_round"'},
+        "keep_tabs": [],
+    },
+    "multibin": {
+        "title": "Round Tray - Parametric - Multibin Lite rails",
+        "fixed": {"mounting_system": '"rails_lite_multibin"', "peg_spacing": "0"},
+        "keep_tabs": [],
+    },
+    "multiconnect": {
+        "title": "Round Tray - Parametric - Multiconnect slots",
+        "fixed": {"mounting_system": '"multiconnect"', "peg_spacing": "0"},
+        "keep_tabs": ["Multiconnect slot tweaks"],
+    },
+    "screws": {
+        "title": "Round Tray - Parametric - screw mounting",
+        "fixed": {"mounting_system": '"screws"'},
+        "keep_tabs": ["Screw tweaks"],
+    },
+    "snaps-original": {
+        "title": "Round Tray - Parametric - original MultiBoard snaps",
+        "fixed": {
+            "mounting_system": '"snaps_multiboard"',
+            "multiboard_generation": '"original"',
+            "peg_spacing": "0",
+            "multiboard_simplicity_top_snap": '"hooked"',
+        },
+        "keep_tabs": ["MultiBoard snap tweaks"],
+    },
+    "pegs-original": {
+        "title": "Round Tray - Parametric - original MultiBoard pegs",
+        "fixed": {
+            "mounting_system": '"pegs_multiboard"',
+            "multiboard_generation": '"original"',
+            "peg_spacing": "0",
+        },
+        "keep_tabs": [],
+    },
+    "pushfit": {
+        "title": "Round Tray - Parametric - original MultiBoard push-fit",
+        "fixed": {
+            "mounting_system": '"push_fit_multiboard"',
+            "multiboard_generation": '"original"',
+            "peg_spacing": "0",
+        },
+        "keep_tabs": [],
+    },
 }
 
 SECTION_RE = re.compile(r"^/\*\s*\[(?P<name>[^\]]+)\]\s*\*/\s*$")

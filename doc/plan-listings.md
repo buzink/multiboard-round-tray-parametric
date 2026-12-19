@@ -132,15 +132,15 @@ user's wishes):
 
 ### 1. Wait for the v8 edit and check its links
 
-- [ ] Check that the v8 listing (https://makerworld.com/en/models/2726352) is live with the
+- [x] Check that the v8 listing (https://makerworld.com/en/models/2726352) is live with the
   "New MultiBoard Simplicity plates" line at the top and working links to the snaps
   (3851979) and PegClicks (3852154) listings. If it is still *Verifying* in Publish
   Manager, leave this step unchecked, say so, and go on with step 2 in the same session.
-  - Result:
+  - Result: 2026-12-19: v8 is live with the "New MultiBoard Simplicity plates" line at the top; links to 3851979 and 3852154 open the snaps and PegClicks listings. Claude Code (Pro plan), steps 1-3 together: ~1% of the weekly limit.
 
 ### 2. Tooling for all listings
 
-- [ ] Make the tools ready for the 9 new listings, so the listing steps only run commands.
+- [x] Make the tools ready for the 9 new listings, so the listing steps only run commands.
   - `tools/make_listing_scad.py`: add the 9 keys from the table to `LISTINGS`, with
     `mounting_system` (and `multiboard_generation`) fixed. Fix `peg_spacing = 0` where
     the board has one fixed grid (openGrid, SKÅDIS, Multiconnect, Multibin, all MultiBoard);
@@ -169,17 +169,17 @@ user's wishes):
     (`git diff export/` is not tracked, so compare with a fresh run before and after),
     a dry run (`--batch --dryrun --single-method <m> [--single-generation g]`) lists 16
     jobs per listing, and a test profile image and contact sheet for `opengrid` look right.
-  - Result:
+  - Result: 2026-12-19: 9 keys in `make_listing_scad.py` (all 11 written, snaps and PegClicks byte-identical to before); profile image text per method and generation (`PROFILE_CONNECTOR_TEXT`); new `tools/render_listing_images.py`; README updated. All 11 listing SCADs render NoError without warnings (default, notch, 4 bottom types = 66 renders, manifold backend); dry runs list 16 jobs for every listing; openGrid profile images and contact sheet checked.
 
 ### 3. openGrid: prepare
 
-- [ ] Run for key `opengrid` (method `opengrid_snap`):
+- [x] Run for key `opengrid` (method `opengrid_snap`):
   `python3 tools/make_listing_scad.py opengrid`;
   `.venv/bin/python tools/generate_round_tray_multi_plate_3mf.py --batch --single-method opengrid_snap --profile-renders export/listings/round_tray-v9-opengrid.scad`;
   `.venv/bin/python tools/render_listing_images.py opengrid`; write
   `doc/listing-opengrid-description.html`. Check the contact sheet and one profile image
   per height. Commit the description (export/ and tmp/ are not tracked).
-  - Result:
+  - Result: 2026-12-19: 16 3MF files without warnings, profile images (one per height checked), 5 renders and contact sheet checked, `doc/listing-opengrid-description.html` written.
 
 ### 4. openGrid: upload and publish
 

@@ -367,6 +367,28 @@ PROFILE_RENDER_VIEWS = (-70, 110)  # camera z-rotation: front (notch side), back
 PROFILE_RENDER_BACKGROUND = (255, 255, 229)  # OpenSCAD Cornfield background
 
 
+# Connector and board named on the profile images, per mounting method and generation.
+PROFILE_CONNECTOR_TEXT = {
+    ("snaps_multiboard", "simplicity"): "MultiBoard snaps for MultiBoard Simplicity",
+    ("pegs_multiboard", "simplicity"): "PegClicks for MultiBoard Simplicity",
+    ("snaps_multiboard", "original"): "MultiBoard snaps for original MultiBoard plates",
+    ("pegs_multiboard", "original"): "MultiBoard pegs for original MultiBoard plates",
+    ("push_fit_multiboard", "original"): "Push-fit for original MultiBoard plates",
+    ("opengrid_snap", None): "openGrid snaps for openGrid boards",
+    ("hooks_skadis", None): "SKÅDIS hooks for IKEA SKÅDIS pegboards",
+    ("pegs_round", None): "Round pegs for regular pegboards",
+    ("rails_lite_multibin", None): "Multibin Lite rails for MultiBoard",
+    ("multiconnect", None): "Multiconnect slots for Multiconnect rails",
+    ("screws", None): "Screw mounting for any wall or board",
+}
+
+
+def _profile_connector_text(job: Job) -> str:
+    method = _norm_mounting_method(job.mounting_method)
+    generation = _job_generation(job) if method in GENERATION_DEPENDENT_METHODS else None
+    return PROFILE_CONNECTOR_TEXT[(method, generation)]
+
+
 def _render_profile_image(scad_path: Path, job: Job, output_png: Path) -> None:
     """Render a front and a back view of a typical tray of the job, side by side."""
     diameters = sorted(job.inner_diameters)
@@ -394,16 +416,11 @@ def _render_profile_image(scad_path: Path, job: Job, output_png: Path) -> None:
 
     _, _, min_d, max_d = _diameter_range_text(job)
     printer = "A1 mini and larger" if max_d <= 141 else "A1 and larger"
-    connector = {"pegs_multiboard": "PegClicks", "snaps_multiboard": "MultiBoard snaps"}.get(
-        _norm_mounting_method(job.mounting_method), _mounting_method_label(job.mounting_method)
-    )
     lines = [
         (f"{'Notch' if _has_notch(job) else 'No notch'}, height {_float_text(job.inner_height)} mm", 72, True),
         (f"Inner diameters {min_d} to {max_d} mm, one size per plate", 46, False),
-        (f"{connector} for MultiBoard Simplicity, {printer}", 40, False),
+        (f"{_profile_connector_text(job)}, {printer}", 40, False),
     ]
-    if _job_generation(job) != "simplicity":
-        lines[2] = (f"{_mounting_method_label(job.mounting_method, _job_generation(job))}, {printer}", 40, False)
     draw = ImageDraw.Draw(canvas)
     panel_top = 860
     draw.rectangle([(0, panel_top), canvas.size], fill=(34, 34, 34))
