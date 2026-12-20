@@ -235,8 +235,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 
 ### 12. Multiconnect: upload and publish
 
-- [ ] As step 4 for `multiconnect`.
-  - Result:
+- [x] As step 4 for `multiconnect`.
+  - Result: 2026-12-20: draft 11291893 ready (https://makerworld.com/nl/my/creator-center/upload/11291893/info), NOT published yet: waiting for the user to review and publish. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, 16 Sliced, 16 names), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 7 tags incl. bin, publish settings Original/Public/Publish now. Profile images checked for the first five rows only.
 
 ### 13. Screws: prepare
 
@@ -246,8 +246,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 
 ### 14. Screws: upload and publish
 
-- [ ] As step 4 for `screws`.
-  - Result:
+- [x] As step 4 for `screws`.
+  - Result: 2026-12-20: draft 11292027 ready (https://makerworld.com/nl/my/creator-center/upload/11292027/info), NOT published yet: waiting for the user to review and publish. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, 16 Sliced, 16 names), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 7 tags incl. bin, publish settings Original/Public/Publish now. Profile images checked for the first five rows only.
 
 ### 15. Original MultiBoard snaps: prepare
 
