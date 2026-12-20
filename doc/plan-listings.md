@@ -215,8 +215,8 @@ user's wishes):
 
 _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at the top). The daily task `makerworld-concepten` makes the drafts in that order; see `doc/makerworld-upload-brief.md`._
 
-- [ ] As step 4 for `pegboard`.
-  - Result: 2026-12-19: blocked. MakerWorld stopped slicing at the 11th 3MF with "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." (daily slice limit, reached after about 42 slices that night: openGrid 16, SKÅDIS 16, pegboard 10). No draft was saved (Next was not clicked); a partial upload may be left in the creator center. Retry from a fresh upload the next day; plan at most 2 listings (32 slices) per day.
+- [x] As step 4 for `pegboard`.
+  - Result: 2026-12-20: draft 11290274 ready (https://makerworld.com/nl/my/creator-center/upload/11290274/info), NOT published yet: waiting for the user to review and publish. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, each with exactly 1 image), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 8 tags (incl. bin, added by hand because the subagent had left it out), publish settings Original/Public/Publish now. Profile names checked by the subagent in the Edit rows. Daily slice limit was not active on 2026-12-20 (probe slice OK).
 
 ### 9. Multibin Lite rails: prepare
 
@@ -225,8 +225,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 
 ### 10. Multibin Lite rails: upload and publish
 
-- [ ] As step 4 for `multibin`.
-  - Result:
+- [x] As step 4 for `multibin`.
+  - Result: 2026-12-20: draft 11290447 ready (https://makerworld.com/nl/my/creator-center/upload/11290447/info), NOT published yet: waiting for the user to review and publish. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, 16 Sliced, names of rows 12-16 read in the Edit drawers and matching the helper format), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 8 tags incl. bin, publish settings Original/Public/Publish now. Each profile has one image per the subagent's step log; not re-checked per row.
 
 ### 11. Multiconnect: prepare
 
