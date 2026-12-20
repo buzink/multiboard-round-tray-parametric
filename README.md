@@ -1,6 +1,6 @@
-# Round Tray - Parametric
+# Round Bin - Parametric
 
-Sturdy round basket, bin or tray for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, written in OpenSCAD with BOSL2. Published on MakerWorld with the Parametric Model Maker (Customize).
+Sturdy round bin or basket for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, written in OpenSCAD with BOSL2. Published on MakerWorld with the Parametric Model Maker (Customize).
 
 Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps, SKÅDIS hooks, openGrid snaps, Multibin Lite rails, Multiconnect slots and screws.
 

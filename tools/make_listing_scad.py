@@ -30,7 +30,7 @@ TWEAK_TABS = [
 # keep_tabs: tweak tabs that stay visible; the other tweak tabs are hidden.
 LISTINGS = {
     "snaps": {
-        "title": "Round Tray - Parametric - MultiBoard Simplicity snaps",
+        "title": "Round Bin - Parametric - MultiBoard Simplicity snaps",
         "fixed": {
             "mounting_system": '"snaps_multiboard"',
             "multiboard_generation": '"simplicity"',
@@ -40,7 +40,7 @@ LISTINGS = {
         "keep_tabs": ["MultiBoard snap tweaks"],
     },
     "pegclicks": {
-        "title": "Round Tray - Parametric - MultiBoard Simplicity PegClicks",
+        "title": "Round Bin - Parametric - MultiBoard Simplicity PegClicks",
         "fixed": {
             "mounting_system": '"pegs_multiboard"',
             "multiboard_generation": '"simplicity"',
@@ -49,37 +49,37 @@ LISTINGS = {
         "keep_tabs": [],
     },
     "opengrid": {
-        "title": "Round Tray - Parametric - openGrid snaps",
+        "title": "Round Bin - Parametric - openGrid snaps",
         "fixed": {"mounting_system": '"opengrid_snap"', "peg_spacing": "0"},
         "keep_tabs": ["openGrid snap tweaks"],
     },
     "skadis": {
-        "title": "Round Tray - Parametric - IKEA SKADIS hooks",
+        "title": "Round Bin - Parametric - IKEA SKADIS hooks",
         "fixed": {"mounting_system": '"hooks_skadis"', "peg_spacing": "0"},
         "keep_tabs": [],
     },
     "pegboard": {
-        "title": "Round Tray - Parametric - regular pegboard (round pegs)",
+        "title": "Round Bin - Parametric - regular pegboard (round pegs)",
         "fixed": {"mounting_system": '"pegs_round"'},
         "keep_tabs": [],
     },
     "multibin": {
-        "title": "Round Tray - Parametric - Multibin Lite rails",
+        "title": "Round Bin - Parametric - Multibin Lite rails",
         "fixed": {"mounting_system": '"rails_lite_multibin"', "peg_spacing": "0"},
         "keep_tabs": [],
     },
     "multiconnect": {
-        "title": "Round Tray - Parametric - Multiconnect slots",
+        "title": "Round Bin - Parametric - Multiconnect slots",
         "fixed": {"mounting_system": '"multiconnect"', "peg_spacing": "0"},
         "keep_tabs": ["Multiconnect slot tweaks"],
     },
     "screws": {
-        "title": "Round Tray - Parametric - screw mounting",
+        "title": "Round Bin - Parametric - screw mounting",
         "fixed": {"mounting_system": '"screws"'},
         "keep_tabs": ["Screw tweaks"],
     },
     "snaps-original": {
-        "title": "Round Tray - Parametric - original MultiBoard snaps",
+        "title": "Round Bin - Parametric - original MultiBoard snaps",
         "fixed": {
             "mounting_system": '"snaps_multiboard"',
             "multiboard_generation": '"original"',
@@ -89,7 +89,7 @@ LISTINGS = {
         "keep_tabs": ["MultiBoard snap tweaks"],
     },
     "pegs-original": {
-        "title": "Round Tray - Parametric - original MultiBoard pegs",
+        "title": "Round Bin - Parametric - original MultiBoard pegs",
         "fixed": {
             "mounting_system": '"pegs_multiboard"',
             "multiboard_generation": '"original"',
@@ -98,7 +98,7 @@ LISTINGS = {
         "keep_tabs": [],
     },
     "pushfit": {
-        "title": "Round Tray - Parametric - original MultiBoard push-fit",
+        "title": "Round Bin - Parametric - original MultiBoard push-fit",
         "fixed": {
             "mounting_system": '"push_fit_multiboard"',
             "multiboard_generation": '"original"',
@@ -150,7 +150,7 @@ def make_listing(key: str) -> Path:
     if missing:
         raise SystemExit(f"Parameters not found in {SOURCE.name}: {', '.join(sorted(missing))}")
 
-    # Drop the "// Round Tray - Parametric" title line and give the listing its own title.
+    # Drop the "// Round Bin - Parametric" title line and give the listing its own title.
     if out and out[0].startswith("//"):
         out[0] = f"// {cfg['title']}"
 

@@ -14,7 +14,7 @@ window.__open = async (i) => {
   const notch = /-notch/.test(stem); const h = (stem.match(/-h(\d+)/) || [])[1]; const small = plates == 14;
   if (small !== /_small$/.test(stem)) return { err: 'plate mismatch ' + stem + ' ' + plates };
   const name = `${notch ? 'Notch' : 'No notch'}, height ${h} mm, sizes ${small ? '11-141' : '151-201'} mm`;
-  const desc = `<p>Round tray v9 for ${__cfg.board}, ${__cfg.connector}.</p><p>${notch ? 'With a notch in the front wall' : 'No notch'}, inside height ${h} mm, inner diameters ${small ? '11 to 141' : '151 to 201'} mm (one size per plate). ${small ? 'For A1 mini and larger printers.' : 'For A1 and larger printers.'}</p><p>0.2mm layer, 3 walls, 15% infill</p>`;
+  const desc = `<p>Round bin v9 for ${__cfg.board}, ${__cfg.connector}.</p><p>${notch ? 'With a notch in the front wall' : 'No notch'}, inside height ${h} mm, inner diameters ${small ? '11 to 141' : '151 to 201'} mm (one size per plate). ${small ? 'For A1 mini and larger printers.' : 'For A1 and larger printers.'}</p><p>0.2mm layer, 3 walls, 15% infill</p>`;
   const ni = dr.querySelector('input[type=text]'); ni.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(ni, name); ni.dispatchEvent(new Event('input', { bubbles: true })); ni.blur();
   dr.querySelector('.ck-editor__editable').ckeditorInstance.setData(desc);
   dr.querySelector('input[type=file]').setAttribute('aria-label', 'PROFILEIMG');

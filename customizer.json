@@ -2,8 +2,8 @@
   "models": [
     {
       "id": "round-tray",
-      "title": "Round Tray",
-      "description": "Sturdy round basket, bin or tray for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards.",
+      "title": "Round Bin",
+      "description": "Sturdy round bin or basket for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards.",
       "scad": "round_tray-v9.scad",
       "presets": "round_tray-v9.json",
       "image": "images/_snaps_multiboard-simplicity.jpeg",
@@ -11,7 +11,7 @@
         "BOSL2": "v2.0.717"
       },
       "openGroups": [
-        "Tray",
+        "Bin",
         "Mounting system"
       ],
       "visibility": {

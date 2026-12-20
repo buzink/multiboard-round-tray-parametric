@@ -202,10 +202,10 @@ def _diameter_range_text(job: Job) -> tuple[str, str, int, int]:
     elif "_medium" in stem:
         size_label = "Medium"
     else:
-        size_label = "Tray"
+        size_label = "Bin"
 
     compact = f"{min_d}-{max_d}"
-    verbose = f"{size_label} tray diameters from {min_d} to {max_d}mm"
+    verbose = f"{size_label} bin diameters from {min_d} to {max_d}mm"
     return compact, verbose, min_d, max_d
 
 
@@ -219,7 +219,7 @@ def _title_and_description(job: Job) -> tuple[str, str]:
     title = f"{mounting_label}, {notch_label}, Height {height_text}mm, Sizes {size_compact}"
 
     description_lines = [
-        "Round tray v9",
+        "Round bin v9",
         mounting_label,
     ]
     if _norm_mounting_method(job.mounting_method) in GENERATION_DEPENDENT_METHODS:
@@ -313,7 +313,7 @@ def _write_job_social_image(source_image_path: Path, output_image_path: Path, ti
     title_font = _load_social_font(max(24, int(width * 0.048)), bold=True)
     badge_font = _load_social_font(max(14, int(width * 0.022)), bold=True)
 
-    badge_text = "ROUND TRAY V9"
+    badge_text = "ROUND BIN V9"
     badge_bbox = draw.textbbox((0, 0), badge_text, font=badge_font)
     badge_w = (badge_bbox[2] - badge_bbox[0]) + 20
     badge_h = (badge_bbox[3] - badge_bbox[1]) + 14
@@ -690,7 +690,7 @@ def _build_root_model_xml(object_ids: list[int], part_ids: list[int], x_offsets:
     ET.SubElement(model, f"{{{CORE_NS}}}metadata", {"name": "ProfileTitle"}).text = ""
     ET.SubElement(model, f"{{{CORE_NS}}}metadata", {"name": "Thumbnail_Middle"}).text = "/Metadata/plate_1.png"
     ET.SubElement(model, f"{{{CORE_NS}}}metadata", {"name": "Thumbnail_Small"}).text = "/Metadata/plate_1_small.png"
-    ET.SubElement(model, f"{{{CORE_NS}}}metadata", {"name": "Title"}).text = "round tray multi plate"
+    ET.SubElement(model, f"{{{CORE_NS}}}metadata", {"name": "Title"}).text = "round bin multi plate"
 
     resources = ET.SubElement(model, f"{{{CORE_NS}}}resources")
     build = ET.SubElement(model, f"{{{CORE_NS}}}build", {"p:UUID": "2c7c17d8-22b5-4d84-8835-1976022ea369"})

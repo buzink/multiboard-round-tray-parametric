@@ -7,7 +7,7 @@ stays online and links to all new listings.
 **Priority (user, 2026-12-19):** the rectangular bin listings for MultiBoard Simplicity
 (snaps and PegClicks, steps 6 and 7 of `doc/plan-listings.md` in
 [multiboard-bin-parametric](https://github.com/buzink/multiboard-bin-parametric)) go first.
-The remaining round tray uploads (step 8 and on) wait until those two bin listings are
+The remaining round bin uploads (step 8 and on) wait until those two bin listings are
 published, because both repos share MakerWorld's daily slice limit.
 
 ## How to run this plan
@@ -73,17 +73,17 @@ sqlite3 ~/.local/share/opencode/opencode.db \
 
 | Key | Connector (`mounting_system`) | Generation | Listing name (max 50 chars) | Board |
 |---|---|---|---|---|
-| `snaps` | `snaps_multiboard` | simplicity | Round trays for new MultiBoard Simplicity (snaps) | live: https://makerworld.com/en/models/3851979 |
-| `pegclicks` | `pegs_multiboard` | simplicity | Round trays, new MultiBoard Simplicity (PegClicks) | live: https://makerworld.com/en/models/3852154 |
-| `opengrid` | `opengrid_snap` | - | Round trays for openGrid (snaps) | openGrid boards |
-| `skadis` | `hooks_skadis` | - | Round trays for IKEA SKÅDIS (hooks) | IKEA SKÅDIS pegboards |
-| `pegboard` | `pegs_round` | - | Round trays for regular pegboards (round pegs) | pegboards with round holes |
-| `multibin` | `rails_lite_multibin` | - | Round trays for MultiBoard (Multibin Lite rails) | Multibin Lite rails |
-| `multiconnect` | `multiconnect` | - | Round trays for Multiconnect (slots) | Multiconnect rails and boards |
-| `screws` | `screws` | - | Round trays for screw mounting | any wall or board |
-| `snaps-original` | `snaps_multiboard` | original | Round trays for original MultiBoard (snaps) | original MultiBoard plates |
-| `pegs-original` | `pegs_multiboard` | original | Round trays for original MultiBoard (pegs) | original MultiBoard plates |
-| `pushfit` | `push_fit_multiboard` | original | Round trays for original MultiBoard (push-fit) | original MultiBoard plates |
+| `snaps` | `snaps_multiboard` | simplicity | Round bins for new MultiBoard Simplicity (snaps) | live: https://makerworld.com/en/models/3851979 |
+| `pegclicks` | `pegs_multiboard` | simplicity | Round bins, new MultiBoard Simplicity (PegClicks) | live: https://makerworld.com/en/models/3852154 |
+| `opengrid` | `opengrid_snap` | - | Round bins for openGrid (snaps) | openGrid boards |
+| `skadis` | `hooks_skadis` | - | Round bins for IKEA SKÅDIS (hooks) | IKEA SKÅDIS pegboards |
+| `pegboard` | `pegs_round` | - | Round bins for regular pegboards (round pegs) | pegboards with round holes |
+| `multibin` | `rails_lite_multibin` | - | Round bins for MultiBoard (Multibin Lite rails) | Multibin Lite rails |
+| `multiconnect` | `multiconnect` | - | Round bins for Multiconnect (slots) | Multiconnect rails and boards |
+| `screws` | `screws` | - | Round bins for screw mounting | any wall or board |
+| `snaps-original` | `snaps_multiboard` | original | Round bins for original MultiBoard (snaps) | original MultiBoard plates |
+| `pegs-original` | `pegs_multiboard` | original | Round bins for original MultiBoard (pegs) | original MultiBoard plates |
+| `pushfit` | `push_fit_multiboard` | original | Round bins for original MultiBoard (push-fit) | original MultiBoard plates |
 
 Check the exact connector names and what they fit against the comments in
 `round_tray-v9.scad` when you write a description; change a name here if it is wrong.
@@ -114,20 +114,20 @@ user's wishes):
   `round-tray-bottom-types.jpg`, `round-tray-magnets.jpg`. No connector-comparison image
   (`round-tray-mounting-systems.jpg`) and not only AI or render images.
 - **Description:** `doc/listing-<key>-description.html`, derived from
-  `doc/listing-snaps-description.html`. First sentence in bold says which boards the trays
-  are for (Simplicity listings: "Please note: these trays are for MultiBoard Simplicity
+  `doc/listing-snaps-description.html`. First sentence in bold says which boards the bins
+  are for (Simplicity listings: "Please note: these bins are for MultiBoard Simplicity
   plates, available since December 2026."; original-plate listings: "Please note: these
-  trays are for the original MultiBoard plates (before December 2026)."). It has a
+  bins are for the original MultiBoard plates (before December 2026)."). It has a
   Mounting paragraph for this connector, a tweaks section only for the tweak tab that is
-  visible in this SCAD, the "other round trays" link to https://makerworld.com/en/@Robert3B/upload,
+  visible in this SCAD, the "other round bins" link to https://makerworld.com/en/@Robert3B/upload,
   the open-source line with https://github.com/buzink/multiboard-round-tray-parametric,
   and the trademark line when MultiBoard, openGrid or SKÅDIS is named. American English.
 - **MakerWorld info:** name from the table; category Organizers; tags (max 10):
-  `round tray`, `bin`, `organizer`, `wall storage`, `parametric`, plus the board and
+  `round bin`, `bin`, `organizer`, `wall storage`, `parametric`, plus the board and
   connector (for example `opengrid`, `opengrid snap`); Standard Digital File License;
   Original; Public; Publish now. SCAD uploaded with *Open source* checked.
 - **Profiles:** name `Notch|No notch, height H mm, sizes 11-141|151-201 mm` (max 50
-  chars); description `<p>Round tray v9 for <board>, <connector>.</p><p><With a notch in
+  chars); description `<p>Round bin v9 for <board>, <connector>.</p><p><With a notch in
   the front wall|No notch>, inside height H mm, inner diameters A to B mm (one size per
   plate). For A1 mini and larger printers.|For A1 and larger printers.</p><p>0.2mm layer,
   3 walls, 15% infill</p>`. All 16 sliced; plate counts 14 and 6.
@@ -287,7 +287,7 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 - [ ] Edit the v8 listing (card menu *Bewerken* on https://makerworld.com/en/@Robert3B/upload)
   so the first paragraph links to every new listing, grouped by board; publish the edit
   after asking the user; update `doc/communication-description-mw.html` the same way.
-  Check that every new listing's "other round trays" link works. Fill in the live URLs in
+  Check that every new listing's "other round bins" link works. Fill in the live URLs in
   the [Listings](#listings) table.
   - Prepared: the new first paragraph is in `doc/v8-links-paragraph.html`; replace each
     `MODEL_ID_<key>` with the live model ID.
@@ -310,17 +310,17 @@ A Sonnet subagent can do one listing with this procedure (~190k subagent tokens,
 
 | Key | 3MF tag | Name | Board (profile text) | Connector (profile text) | Extra tags |
 |---|---|---|---|---|---|
-| `opengrid` | `opengrid_snap` | Round trays for openGrid (snaps) | openGrid boards | openGrid snaps | opengrid, opengrid snap |
-| `skadis` | `hooks_skadis` | Round trays for IKEA SKÅDIS (hooks) | IKEA SKÅDIS pegboards | SKÅDIS hooks | skadis, ikea skadis, pegboard |
-| `pegboard` | `pegs_round` | Round trays for regular pegboards (round pegs) | regular pegboards | round pegs | pegboard, pegboard storage, round pegs |
-| `multibin` | `rails_lite_multibin` | Round trays for MultiBoard (Multibin Lite rails) | MultiBoard | Multibin Lite rails | multiboard, multibin, multibin rails |
-| `multiconnect` | `multiconnect` | Round trays for Multiconnect (slots) | Multiconnect rails and boards | Multiconnect slots | multiconnect, multiconnect slot |
-| `screws` | `screws` | Round trays for screw mounting | any wall or board | screw holes | wall mount, screw mount |
-| `snaps-original` | `snaps_multiboard-original` | Round trays for original MultiBoard (snaps) | original MultiBoard plates | MultiBoard snaps | multiboard, multiboard snap |
-| `pegs-original` | `pegs_multiboard-original` | Round trays for original MultiBoard (pegs) | original MultiBoard plates | MultiBoard pegs | multiboard, multiboard pegs |
-| `pushfit` | `push_fit_multiboard-original` | Round trays for original MultiBoard (push-fit) | original MultiBoard plates | push-fit connectors | multiboard, push fit |
+| `opengrid` | `opengrid_snap` | Round bins for openGrid (snaps) | openGrid boards | openGrid snaps | opengrid, opengrid snap |
+| `skadis` | `hooks_skadis` | Round bins for IKEA SKÅDIS (hooks) | IKEA SKÅDIS pegboards | SKÅDIS hooks | skadis, ikea skadis, pegboard |
+| `pegboard` | `pegs_round` | Round bins for regular pegboards (round pegs) | regular pegboards | round pegs | pegboard, pegboard storage, round pegs |
+| `multibin` | `rails_lite_multibin` | Round bins for MultiBoard (Multibin Lite rails) | MultiBoard | Multibin Lite rails | multiboard, multibin, multibin rails |
+| `multiconnect` | `multiconnect` | Round bins for Multiconnect (slots) | Multiconnect rails and boards | Multiconnect slots | multiconnect, multiconnect slot |
+| `screws` | `screws` | Round bins for screw mounting | any wall or board | screw holes | wall mount, screw mount |
+| `snaps-original` | `snaps_multiboard-original` | Round bins for original MultiBoard (snaps) | original MultiBoard plates | MultiBoard snaps | multiboard, multiboard snap |
+| `pegs-original` | `pegs_multiboard-original` | Round bins for original MultiBoard (pegs) | original MultiBoard plates | MultiBoard pegs | multiboard, multiboard pegs |
+| `pushfit` | `push_fit_multiboard-original` | Round bins for original MultiBoard (push-fit) | original MultiBoard plates | push-fit connectors | multiboard, push fit |
 
-Every listing also gets the tags `round tray`, `bin`, `organizer`, `wall storage`, `parametric`.
+Every listing also gets the tags `round bin`, `bin`, `organizer`, `wall storage`, `parametric`.
 
 1. **Files** (`https://makerworld.com/nl/my/creator-center/upload/new`): label the input whose
    `accept` starts with `.3mf` and `multiple=true` (drop zone; never the per-row "Bestand
