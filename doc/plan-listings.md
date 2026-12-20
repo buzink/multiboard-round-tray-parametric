@@ -257,8 +257,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 
 ### 16. Original MultiBoard snaps: upload and publish
 
-- [ ] As step 4 for `snaps-original`.
-  - Result:
+- [x] As step 4 for `snaps-original`.
+  - Result: 2026-12-20: draft 11292555 ready (https://makerworld.com/nl/my/creator-center/upload/11292555/info), NOT published yet: waiting for the user to review and publish. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, 16 Sliced, all 16 names in order), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 7 tags incl. bin, publish settings Original/Public/Publish now. First five thumbnails checked as the snaps profile.
 
 ### 17. Original MultiBoard pegs: prepare
 
@@ -269,7 +269,7 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 ### 18. Original MultiBoard pegs: upload and publish
 
 - [ ] As step 4 for `pegs-original`.
-  - Result:
+  - Result: 2026-12-20: blocked. MakerWorld's slicer returned "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." after 8 of 16 3MF files (h3 and h20). No draft was saved (Next was not clicked). Retry from a fresh upload the next day.
 
 ### 19. Original MultiBoard push-fit: prepare
 
