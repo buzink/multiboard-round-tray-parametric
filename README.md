@@ -6,7 +6,7 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 
 `multiboard_generation` picks MultiBoard Simplicity plates (Dec 2026+, default) or original plates for the snaps, pegs and the MultiBoard bottom. A Simplicity MultiBoard bottom is 6.2 mm thick with a Medium (25 mm) or Large (50 mm) hole grid (`multiboard_plate_grid`).
 
-`number_of_fittings` sets how many fittings fit on the back: `minimum` (the fewest fittings, at least 2, with no spacing wider than `max_fitting_distance`, 180 mm), `normal` (default) or `maximum`. `bottom_type = "none"` leaves the floor out entirely, for hanging tools such as pliers through the open bottom.
+`number_of_fittings` sets how many fittings fit on the back: `minimum` (the fewest fittings, at least 2, with no spacing wider than `max_fitting_distance`, 180 mm), `normal` (default) or `maximum`, all built on the fitting spacing (`peg_spacing`, or the default of the connector); every fitting keeps at least `fitting_edge_clearance` (3 mm) free to both sides of the back block. `bottom_type = "none"` leaves the floor out entirely, for hanging tools such as pliers through the open bottom.
 
 ## Folders
 

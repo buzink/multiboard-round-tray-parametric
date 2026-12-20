@@ -21,7 +21,7 @@ bottom_thickness = 3;
 
 /* [Mounting system] */
 
-// Centre-to-centre distance between fittings in mm. Set to 0 to use the default for the selected mounting system.
+// Base distance between fittings in mm, used by the number of fittings setting (maximum: this distance, normal: twice this distance, minimum: a multiple of it). Set to 0 to use the default for the selected mounting system.
 peg_spacing      = 0;
 
 // Mounting system
@@ -258,10 +258,17 @@ multiboard_cols = max(0, ceil(multiboard_grid_extent / multiboard_cell_size) + 1
 multiboard_rows = max(0, ceil(multiboard_grid_extent / multiboard_cell_size) + 1);
 peg_like_mount_d = (mounting_system == "screws") ? screw_width : peg_d_base;
 rail_back_width = 17;  // widest rail cavity width at the back wall
-rail_side_clearance = 2; // minimum clearance between rail cavity and cube side wall
+screw_hole_width = screw_width + 0.2;
+screw_head_hole_width = screw_head_width + 0.2;
+// Minimum distance in mm between the edge of a fitting and the side of the back block, on both sides.
+fitting_edge_clearance = 3;
+rail_side_clearance = fitting_edge_clearance; // minimum clearance between rail cavity and cube side wall
 rail_slot_depth = 2.2;
 multiconnect_slot_depth = 5 * slot_tolerance; // multiconnect slot profile depth at default scale
 multiconnect_slot_width = 2 * 10.15 * slot_tolerance; // full mirrored slot profile width at current tolerance
+// Width along the back block of a peg, Multiconnect slot or screw head, used to keep fitting_edge_clearance free.
+peg_like_mount_w = (mounting_system == "screws") ? screw_head_hole_width :
+    (mounting_system == "multiconnect") ? multiconnect_slot_width : peg_d_base;
 push_fit_mount_depth = 8.4; // push-fit protrusion depth from the cube wall
 rail_source_top_y = 7; // top reference Y in Lite Multipoint Rail - Negative.scad
 rail_top_offset_from_cube_top = 5.5; // rail top starts this far below cube top
@@ -277,7 +284,7 @@ single_mount_width =
     (mounting_system == "snaps_multiboard")      ? multiboard_snap_size :
     (mounting_system == "opengrid_snap")         ? og_snap_width :
     (mounting_system == "hooks_skadis")          ? skadis_hook_width :
-    peg_like_mount_d;  // width of a single mount footprint for the selected mounting system
+    peg_like_mount_w;  // width of a single mount footprint for the selected mounting system
 cube_width     = max(diameter / 2, single_mount_width + 2 * rail_side_clearance);  // half the diameter, minimum single mount width + horizontal clearance on both sides
 // X offset so the cube's two front corners lie exactly on the inner wall.
 // Clamped to 0 when the mount is wider than the bin's inner diameter.
@@ -298,53 +305,65 @@ cube_depth     = (center_depth_required > 0)
 max_fitting_distance = 180;
 // Pitch for a row or column of fittings. span is the length the fittings are spread over, extent the
 // part of each fitting that the count formula adds to the pitch (0 for snaps, pins and rails).
-// minimum uses the fewest fittings (at least 2) whose spacing stays within max_fitting_distance;
+// minimum uses the fewest fittings (at least 2) whose spacing stays within max_fitting_distance,
+// rounded down to a multiple of the base pitch (peg_spacing_effective: the set spacing or the default) so every fitting lands on a board hole;
 // normal doubles the pitch once there are at least 3 fittings, maximum keeps the default pitch.
 function min_fitting_pitch(span, extent) =
-    let(n = max(2, ceil((span - extent) / max_fitting_distance) + 1))
-    max(peg_spacing_effective, span / (n - 1) - extent);
+    let(n = max(2, ceil((span - extent) / max_fitting_distance) + 1),
+        spread = span / (n - 1) - extent)
+    max(peg_spacing_effective, floor(spread / peg_spacing_effective + 1e-6) * peg_spacing_effective);
 function fitting_pitch(base_cols, span, extent = 0) =
     (number_of_fittings == "maximum") ? peg_spacing_effective :
     (number_of_fittings == "minimum") ? min_fitting_pitch(span, extent) :
     (base_cols >= 3) ? 2 * peg_spacing_effective :
     peg_spacing_effective;
-peg_base_cols  = max(0, floor(cube_width / (peg_spacing_effective + 2 * peg_like_mount_d + 2)) + 1);
-peg_spacing_x  = (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard" || mounting_system == "multiconnect" || mounting_system == "screws") ? fitting_pitch(peg_base_cols, cube_width, 2 * peg_like_mount_d + 2) : peg_spacing_effective;
-peg_cols       = max(0, floor(cube_width / (peg_spacing_x + 2 * peg_like_mount_d + 2)) + 1); // number of vertical peg columns
-rail_base_cols = max(0, floor((cube_width - rail_back_width - 2 * rail_side_clearance) / peg_spacing_effective) + 1);
-rail_spacing_x = (mounting_system == "rails_lite_multibin") ? fitting_pitch(rail_base_cols, cube_width - rail_back_width - 2 * rail_side_clearance) : peg_spacing_effective;
-rail_cols      = max(0, floor((cube_width - rail_back_width - 2 * rail_side_clearance) / rail_spacing_x) + 1); // number of rail columns with side clearance at the back wall
-push_fit_base_cols = max(0, floor((cube_width - push_fit_diameter) / peg_spacing_effective) + 1);
+// Number of fittings of the given width that fit along span at this pitch with fitting_edge_clearance
+// free at both ends. Pegs and screws pass the extent of their legacy count formula, which still
+// limits normal and maximum; minimum only needs the fittings to fit.
+function mount_cols(span, width, pitch, extent = 0) =
+    let(fit = max(0, floor((span - width - 2 * fitting_edge_clearance) / pitch + 1e-6) + 1))
+    (extent > 0 && number_of_fittings != "minimum")
+        ? min(fit, max(0, floor((span - 2 * fitting_edge_clearance) / (pitch + extent)) + 1))
+        : fit;
+// Span the outermost fitting centres may cover.
+function mount_pitch_span(span, width) = span - width - 2 * fitting_edge_clearance;
+peg_base_cols  = mount_cols(cube_width, peg_like_mount_w, peg_spacing_effective, 2 * peg_like_mount_d + 2);
+peg_spacing_x  = (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard" || mounting_system == "multiconnect" || mounting_system == "screws") ? fitting_pitch(peg_base_cols, mount_pitch_span(cube_width, peg_like_mount_w)) : peg_spacing_effective;
+peg_cols       = mount_cols(cube_width, peg_like_mount_w, peg_spacing_x, 2 * peg_like_mount_d + 2); // number of vertical peg columns
+rail_base_cols = mount_cols(cube_width, rail_back_width, peg_spacing_effective);
+rail_spacing_x = (mounting_system == "rails_lite_multibin") ? fitting_pitch(rail_base_cols, mount_pitch_span(cube_width, rail_back_width)) : peg_spacing_effective;
+rail_cols      = mount_cols(cube_width, rail_back_width, rail_spacing_x); // number of rail columns with side clearance at the back wall
+push_fit_base_cols = mount_cols(cube_width, push_fit_diameter, peg_spacing_effective);
 push_fit_base_rows = max(0, floor(((cube_height - bottom_thickness_safe) - push_fit_diameter) / peg_spacing_effective) + 1);
-push_fit_spacing_x = (mounting_system == "push_fit_multiboard") ? fitting_pitch(push_fit_base_cols, cube_width - push_fit_diameter) : peg_spacing_effective;
+push_fit_spacing_x = (mounting_system == "push_fit_multiboard") ? fitting_pitch(push_fit_base_cols, mount_pitch_span(cube_width, push_fit_diameter)) : peg_spacing_effective;
 push_fit_spacing_z = (mounting_system == "push_fit_multiboard") ? fitting_pitch(push_fit_base_rows, cube_height - bottom_thickness_safe - push_fit_diameter) : peg_spacing_effective;
-push_fit_cols = max(0, floor((cube_width - push_fit_diameter) / push_fit_spacing_x) + 1);
+push_fit_cols = mount_cols(cube_width, push_fit_diameter, push_fit_spacing_x);
 push_fit_rows = max(0, floor(((cube_height - bottom_thickness_safe) - push_fit_diameter) / push_fit_spacing_z) + 1);
 push_fit_row_start_z = bottom_thickness_safe + push_fit_diameter / 2 + max(0, (cube_height - bottom_thickness_safe - push_fit_diameter - (push_fit_rows - 1) * push_fit_spacing_z) / 2);
-multiboard_snap_base_cols = max(0, floor((cube_width - multiboard_snap_size) / peg_spacing_effective) + 1);
+multiboard_snap_base_cols = mount_cols(cube_width, multiboard_snap_size, peg_spacing_effective);
 multiboard_snap_base_rows = max(0, floor(((cube_height - bottom_thickness_safe) - multiboard_snap_size) / peg_spacing_effective) + 1);
-multiboard_snap_spacing_x = (mounting_system == "snaps_multiboard") ? fitting_pitch(multiboard_snap_base_cols, cube_width - multiboard_snap_size) : peg_spacing_effective;
+multiboard_snap_spacing_x = (mounting_system == "snaps_multiboard") ? fitting_pitch(multiboard_snap_base_cols, mount_pitch_span(cube_width, multiboard_snap_size)) : peg_spacing_effective;
 multiboard_snap_spacing_z = (mounting_system == "snaps_multiboard") ? fitting_pitch(multiboard_snap_base_rows, cube_height - bottom_thickness_safe - multiboard_snap_size) : peg_spacing_effective;
-multiboard_snap_cols = max(0, floor((cube_width - multiboard_snap_size) / multiboard_snap_spacing_x) + 1);
+multiboard_snap_cols = mount_cols(cube_width, multiboard_snap_size, multiboard_snap_spacing_x);
 multiboard_snap_rows = max(0, floor(((cube_height - bottom_thickness_safe) - multiboard_snap_size) / multiboard_snap_spacing_z) + 1);
 snap_top_offset_from_cube_top = 3.5;
 multiboard_snap_top_row_center_z = cube_height - snap_top_offset_from_cube_top - multiboard_snap_size / 2;
 multiboard_snap_row_start_z = multiboard_snap_top_row_center_z - max(0, multiboard_snap_rows - 1) * multiboard_snap_spacing_z;
-opengrid_snap_base_cols = max(0, floor((cube_width - og_snap_width) / peg_spacing_effective) + 1);
+opengrid_snap_base_cols = mount_cols(cube_width, og_snap_width, peg_spacing_effective);
 opengrid_snap_base_rows = max(0, floor(((cube_height - bottom_thickness_safe) - og_snap_width) / peg_spacing_effective) + 1);
-opengrid_snap_spacing_x = (mounting_system == "opengrid_snap") ? fitting_pitch(opengrid_snap_base_cols, cube_width - og_snap_width) : peg_spacing_effective;
+opengrid_snap_spacing_x = (mounting_system == "opengrid_snap") ? fitting_pitch(opengrid_snap_base_cols, mount_pitch_span(cube_width, og_snap_width)) : peg_spacing_effective;
 opengrid_snap_spacing_z = (mounting_system == "opengrid_snap") ? fitting_pitch(opengrid_snap_base_rows, cube_height - bottom_thickness_safe - og_snap_width) : peg_spacing_effective;
-opengrid_snap_cols = max(0, floor((cube_width - og_snap_width) / opengrid_snap_spacing_x) + 1);
+opengrid_snap_cols = mount_cols(cube_width, og_snap_width, opengrid_snap_spacing_x);
 opengrid_snap_rows = max(0, floor(((cube_height - bottom_thickness_safe) - og_snap_width) / opengrid_snap_spacing_z) + 1);
 opengrid_snap_top_row_center_z = cube_height - snap_top_offset_from_cube_top - og_snap_width / 2;
 opengrid_snap_row_start_z = opengrid_snap_top_row_center_z - max(0, opengrid_snap_rows - 1) * opengrid_snap_spacing_z;
 skadis_top_row_anchor_z = cube_height - skadis_top_offset_from_cube_top - skadis_hook_lower_height;
-skadis_base_cols = max(0, floor((cube_width - skadis_hook_width) / peg_spacing_effective) + 1);
+skadis_base_cols = mount_cols(cube_width, skadis_hook_width, peg_spacing_effective);
 skadis_hook_bottom_extent = skadis_hook_upper_height - skadis_hook_lower_height;
 skadis_base_rows = max(0, floor((cube_height - skadis_hook_bottom_extent - skadis_top_offset_from_cube_top - skadis_hook_lower_height) / peg_spacing_effective) + 1);
-skadis_spacing_x = (mounting_system == "hooks_skadis") ? fitting_pitch(skadis_base_cols, cube_width - skadis_hook_width) : peg_spacing_effective;
+skadis_spacing_x = (mounting_system == "hooks_skadis") ? fitting_pitch(skadis_base_cols, mount_pitch_span(cube_width, skadis_hook_width)) : peg_spacing_effective;
 skadis_spacing_z = (mounting_system == "hooks_skadis") ? fitting_pitch(skadis_base_rows, skadis_top_row_anchor_z - skadis_hook_bottom_extent) : peg_spacing_effective;
-skadis_cols = max(0, floor((cube_width - skadis_hook_width) / skadis_spacing_x) + 1);
+skadis_cols = mount_cols(cube_width, skadis_hook_width, skadis_spacing_x);
 skadis_mid_z = cube_height / 2;
 // Maximum row count when the top row keeps its clearance and the lowest hook stays above the bottom.
 skadis_rows = (skadis_cols > 0) ? max(1, floor((skadis_top_row_anchor_z - skadis_hook_bottom_extent) / skadis_spacing_z) + 1) : 0;
@@ -352,8 +371,6 @@ skadis_rows = (skadis_cols > 0) ? max(1, floor((skadis_top_row_anchor_z - skadis
 skadis_top_row_start_z = (skadis_rows > 1)
     ? skadis_top_row_anchor_z
     : min(skadis_top_row_anchor_z, max(skadis_hook_bottom_extent, skadis_mid_z));
-screw_hole_width = screw_width + 0.2;
-screw_head_hole_width = screw_head_width + 0.2;
 screw_head_opening_relief = 20.6;
 screw_row_offset = 2;
 screw_top_row_z = cube_height - screw_row_offset - screw_head_hole_width / 2;
