@@ -268,8 +268,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 
 ### 18. Original MultiBoard pegs: upload and publish
 
-- [ ] As step 4 for `pegs-original`.
-  - Result: 2026-12-20: blocked. MakerWorld's slicer returned "Te veel uploads. Je hebt de slicelimiet bereikt. Probeer het morgen opnieuw." after 8 of 16 3MF files (h3 and h20). No draft was saved (Next was not clicked). Retry from a fresh upload the next day.
+- [x] As step 4 for `pegs-original`.
+  - Result: 2026-12-21: draft 11309242 ready (https://makerworld.com/nl/my/creator-center/upload/11309242/info), NOT published yet. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, 16 Sliced, all 16 names in the helper format and order), each profile has exactly 1 image and a description (all 16 drawers opened; text of 3 rows read), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 7 tags incl. bin, publish settings Original/Public/Publish now/Standard license (per the subagent).
 
 ### 19. Original MultiBoard push-fit: prepare
 
@@ -279,8 +279,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
 
 ### 20. Original MultiBoard push-fit: upload and publish
 
-- [ ] As step 4 for `pushfit`.
-  - Result:
+- [x] As step 4 for `pushfit`.
+  - Result: 2026-12-21: draft 11309306 ready (https://makerworld.com/nl/my/creator-center/upload/11309306/info), NOT published yet. Made by a Sonnet subagent in Claude in Chrome. Verified after reload: 16 profiles (14/6 plates alternating, 16 Sliced, all 16 names in the helper format and order), each profile has exactly 1 image and a description (all 16 drawers opened; text of 3 rows read), 3 real photos plus 8 model images (11/16), cover, name, description, category Organizers, 7 tags incl. bin, publish settings Original/Public/Publish now/Standard license (per the subagent).
 
 ### 21. Link everything together
 
