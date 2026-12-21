@@ -63,6 +63,22 @@ perforated_hole_diameter = 6;
 // Width of the ring of solid material at the outer edge of the bottom (mm)
 perforated_wall_width = 3.6;
 
+/* [Lid] */
+// Also make a lid; it is placed next to the bin, upside down, ready to print without supports
+lid_enabled = false;
+
+// Gap per side between the lid's skirt and the inner wall; raise it if the lid is too tight (mm)
+lid_clearance = 0.25; // [0:0.05:1]
+
+// Thickness of the lid's top plate (mm)
+lid_thickness = 2; // [1:0.2:6]
+
+// Add a small grip tab to the front edge of the lid, to push it off with a thumb
+lid_tab = true;
+
+// How far the skirt under the lid reaches into the bin (mm)
+lid_skirt_depth = 5; // [2:0.5:20]
+
 /* [Magnets] */
 
 // Number of round magnets in the bottom (0 = none)
@@ -379,6 +395,23 @@ screw_two_rows_fit = (cube_height - bottom_thickness_safe) >= (screw_head_hole_w
 screw_row_count = screw_two_rows_fit ? 2 : 1;
 
 screw_head_slot_depth = 2;
+
+// Lid. The skirt is a thin ring along the inner wall, lid_clearance smaller per side. On low bins
+// the back block rises above the rim (the raised back), so the top plate leaves it free with
+// lid_clearance around it; otherwise the top plate covers the whole rim, back block included.
+lid_skirt_thickness = 1.6;                 // four 0.4 mm lines
+// The grip tab stays narrower than half the bin, so it sits on the front of the round edge.
+lid_tab_width = max(4, min(15, outer_radius));
+lid_tab_length = lid_tab ? 4 : 0;          // how far the tab sticks out in front of the bin
+lid_gap = 5;                               // gap between the bin and the lid on the print bed
+lid_has_raised_back = cube_height > height + 0.001;
+lid_skirt_depth_safe = max(0, min(lid_skirt_depth, inner_height - 1));
+// With a raised back the skirt is open at the back: the raised back already keeps the lid from
+// sliding backward, and the open back lets the lid hinge against it (back edge first, then press
+// the front down; lift it off by the front). The ring stops lid_skirt_depth before the back block.
+lid_skirt_back_x = lid_has_raised_back ? cube_x - lid_clearance - lid_skirt_depth_safe : outer_radius + cube_depth + 1;
+// Half the bin's width; the back block can be wider than the bin on very small bins.
+bin_half_width = max(outer_radius, cube_width / 2);
 
 module front_notch_negative() {
     corner_radius = min(wall_thickness, notch_width / 4, (height - bottom_thickness_safe) / 2);
@@ -946,6 +979,77 @@ difference() {
             }
         }
     }
+}
+
+if (lid_enabled)
+    lid_print_position()
+        lid();
+
+// --- Lid ---
+// Outer outline of the bin from above: the round wall, cut flush with the back block, plus the block.
+module shell_outline_2d() {
+    intersection() {
+        circle(d = diameter, $fn = 128);
+        translate([-outer_radius - 1, -bin_half_width - 1])
+            square([outer_radius + 1 + cube_x + cube_depth, 2 * bin_half_width + 2]);
+    }
+    translate([cube_x, -cube_width / 2])
+        square([cube_depth, cube_width]);
+}
+
+// Footprint of the back block outside the cavity: the part that rises above the rim on low bins.
+module raised_back_2d() {
+    difference() {
+        translate([cube_x, -cube_width / 2])
+            square([cube_depth, cube_width]);
+        circle(d = inner_diameter, $fn = 128);
+    }
+}
+
+// The lid as it sits on the bin: the top plate from z = 0 to lid_thickness, the skirt below it.
+module lid() {
+    // Top plate: the bin's outline, minus the raised back on low bins, plus the grip tab.
+    linear_extrude(height = lid_thickness)
+        union() {
+            difference() {
+                shell_outline_2d();
+                if (lid_has_raised_back)
+                    offset(delta = lid_clearance) raised_back_2d();
+            }
+            if (lid_tab) {
+                tab_r = min(2, lid_tab_length / 2);
+                // The tab reaches back past the curved front edge, so it joins the plate along its width.
+                tab_join_x = -sqrt(max(0, outer_radius * outer_radius - (lid_tab_width / 2) * (lid_tab_width / 2))) + 0.5;
+                hull()
+                    for (y = [-1, 1])
+                        translate([-outer_radius - lid_tab_length + tab_r, y * (lid_tab_width / 2 - tab_r)])
+                            circle(r = tab_r, $fn = 24);
+                translate([-outer_radius - lid_tab_length + tab_r, -lid_tab_width / 2])
+                    square([tab_join_x + outer_radius + lid_tab_length - tab_r, lid_tab_width]);
+            }
+        }
+    // Skirt: a thin ring along the inner wall, lid_clearance smaller per side, open at the back
+    // when the bin has a raised back. It overlaps the top plate by 0.01 mm so both form one solid.
+    // Same $fn as the cavity, so the facets line up and the clearance stays even.
+    if (lid_skirt_depth_safe > 0)
+        translate([0, 0, -lid_skirt_depth_safe])
+            linear_extrude(height = lid_skirt_depth_safe + 0.01)
+                intersection() {
+                    difference() {
+                        offset(delta = -lid_clearance) circle(d = inner_diameter, $fn = 128);
+                        offset(delta = -lid_clearance - lid_skirt_thickness) circle(d = inner_diameter, $fn = 128);
+                    }
+                    translate([-outer_radius - 1, -outer_radius - 1])
+                        square([lid_skirt_back_x + outer_radius + 1, 2 * outer_radius + 2]);
+                }
+}
+
+// Turns the lid upside down (top plate on the bed) and puts it beside the bin, on the +y side:
+// the mounting hardware sticks out at the back (+x) and the notch is at the front (-x).
+module lid_print_position() {
+    translate([0, 2 * bin_half_width + lid_gap, lid_thickness])
+        rotate([180, 0, 0])
+            children();
 }
 
 // --- J-hook module ---

@@ -15,6 +15,18 @@ setting, diameter and fitting spacing, and checks these rules:
 - every bin has at least one fitting.
 
 Part 2 renders every mounting system once and fails on any OpenSCAD warning or error.
+
+Part 3 renders the bin with the lid on for a low bin (with a raised back, with and without the
+grip tab), a low bin with screws (a higher back block), a tall bin and a small bin, and checks
+the lid's size:
+
+- the top plate is as wide as the bin's outside and reaches the front of the bin (plus the grip
+  tab, when lid_tab is on);
+- on tall bins the top plate covers the back block; on low bins it leaves lid_clearance free
+  around the raised back and still reaches up to it;
+- the skirt is lid_clearance smaller per side than the cavity; on low bins it is open at the
+  back and stops lid_skirt_depth before the back block;
+- the lid lies upside down on the bed, beside the bin, without touching it.
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -47,6 +59,22 @@ c = mounting_system == "snaps_multiboard" ? [multiboard_snap_base_cols, multiboa
     [peg_base_cols, peg_cols, peg_spacing_x, peg_like_mount_w];
 echo(str("LAYOUT ", peg_spacing_effective, " ", c[0], " ", c[1], " ", c[2], " ", c[3], " ",
     cube_width, " ", fitting_edge_clearance, " ", max_fitting_distance));
+"""
+
+
+LID_BINS = {  # name: (inner_diameter, inner_height, grip tab, mounting system)
+    "low": (125.4, 20, True, "opengrid_snap"),
+    "low-no-tab": (125.4, 20, False, "opengrid_snap"),
+    "low-screws": (200, 30, True, "screws"),
+    "tall": (60, 60, True, "pegs_round"),
+    "small": (30, 15, True, "snaps_multiboard"),
+}
+LID_TOL = 0.02  # mm; rounding of the STL coordinates
+
+LID_SCAD = """include <{scad}>
+echo(str("LID ", outer_radius, " ", inner_radius, " ", cube_x, " ", cube_depth, " ", cube_width, " ",
+    bin_half_width, " ", lid_clearance, " ", lid_thickness, " ", lid_skirt_depth_safe, " ",
+    lid_tab_length, " ", lid_gap, " ", lid_has_raised_back ? 1 : 0, " ", lid_skirt_back_x));
 """
 
 
@@ -106,6 +134,70 @@ def render(out_dir, system):
     return problems
 
 
+def stl_vertices(path):
+    return [tuple(map(float, line.split()[1:4]))
+            for line in Path(path).read_text().splitlines() if line.lstrip().startswith("vertex")]
+
+
+def bbox(points):
+    return [(min(p[i] for p in points), max(p[i] for p in points)) for i in range(3)]
+
+
+def check_lid(lid_file, out_dir, bin_name):
+    diameter, inner_height, tab_on, system = LID_BINS[bin_name]
+    out = Path(out_dir) / f"lid-{bin_name}.stl"
+    result = openscad(["-o", str(out), "--export-format", "asciistl",
+                       "-D", "lid_enabled=true", "-D", f'mounting_system="{system}"',
+                       "-D", f"inner_diameter={diameter}", "-D", f"inner_height={inner_height}",
+                       "-D", f"lid_tab={str(tab_on).lower()}", str(lid_file)])
+    errors = [line for line in result.stderr.splitlines()
+              if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
+    match = re.search(r"LID ([^\"]+)", result.stderr)
+    if errors or not match or not out.exists():
+        return errors or ["no lid values echoed"]
+    (r_out, r_in, cube_x, cube_depth, cube_w, half_w, clearance, thickness, skirt, tab, gap,
+     raised, skirt_back_x) = map(float, match.group(1).split())
+    if tab != (4 if tab_on else 0):
+        errors.append(f"tab length {tab} with lid_tab={tab_on}")
+    if bool(raised) != (bin_name != "tall"):
+        errors.append(f"raised back is {bool(raised)} for a {bin_name} bin")
+    # The lid is everything beside the bin on the +y side; centre it on its own axis.
+    center_y = 2 * half_w + gap
+    lid = [(x, y - center_y, z) for x, y, z in stl_vertices(out) if y > half_w + gap / 2]
+    if not lid:
+        return ["no lid found beside the bin"]
+    if min(y for _, y, _ in lid) + center_y < half_w + gap - LID_TOL:
+        errors.append("lid touches the bin")
+    plate_pts = [p for p in lid if p[2] <= thickness + LID_TOL]
+    plate = bbox(plate_pts)
+    skirt_box = bbox([p for p in lid if p[2] > thickness + LID_TOL])
+    skirt_r = r_in - clearance
+    checks = [
+        ("plate width", plate[1][1] - plate[1][0], 2 * (r_out if raised else half_w)),
+        ("plate front", plate[0][0], -r_out - tab),
+        ("skirt width", skirt_box[1][1] - skirt_box[1][0], 2 * skirt_r),
+        ("skirt front", skirt_box[0][0], -skirt_r),
+        ("skirt back", skirt_box[0][1], min(skirt_back_x, skirt_r) if raised else skirt_r),
+        ("lid bottom", plate[2][0], 0),
+        ("lid top", skirt_box[2][1], thickness + skirt),
+    ]
+    if raised:
+        # No part of the top plate lies on the raised back or within lid_clearance of it.
+        for x, y, _ in plate_pts:
+            if x > cube_x and abs(y) < cube_w / 2 + clearance - LID_TOL \
+                    and math.hypot(x, y) > r_in - clearance + LID_TOL:
+                errors.append(f"top plate overlaps the raised back at ({x:.2f}, {y:.2f})")
+                break
+        if plate[0][1] < r_in - clearance - LID_TOL:
+            errors.append(f"top plate stops at {plate[0][1]:.3f}, short of the raised back")
+    else:
+        checks.append(("plate back", plate[0][1], cube_x + cube_depth))
+    for name, got, want in checks:
+        if abs(got - want) > LID_TOL:
+            errors.append(f"{name} {got:.3f} != {want:.3f}")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-render", action="store_true", help="skip part 2 (renders)")
@@ -132,6 +224,15 @@ def main():
                     failed += 1
                     print("FAIL render", system, "-", "; ".join(problems[:3]))
             print(f"Render: {sum(1 for p in results if not p)}/{len(SYSTEMS)} mounting systems clean")
+            lid_file = Path(tmp) / "lid.scad"
+            lid_file.write_text(LID_SCAD.format(scad=SCAD))
+            with ThreadPoolExecutor(jobs) as pool:
+                lid_results = list(pool.map(lambda b: check_lid(lid_file, tmp, b), LID_BINS))
+            for name, problems in zip(LID_BINS, lid_results):
+                if problems:
+                    failed += 1
+                    print("FAIL lid", name, "-", "; ".join(problems[:3]))
+            print(f"Lid: {sum(1 for p in lid_results if not p)}/{len(LID_BINS)} cases pass")
     sys.exit(1 if failed else 0)
 
 

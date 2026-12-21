@@ -128,6 +128,26 @@
               0
             ]
           }
+        },
+        "lid_clearance": {
+          "lid_enabled": [
+            true
+          ]
+        },
+        "lid_thickness": {
+          "lid_enabled": [
+            true
+          ]
+        },
+        "lid_tab": {
+          "lid_enabled": [
+            true
+          ]
+        },
+        "lid_skirt_depth": {
+          "lid_enabled": [
+            true
+          ]
         }
       }
     }

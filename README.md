@@ -8,6 +8,8 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 
 `number_of_fittings` sets how many fittings fit on the back: `minimum` (the fewest fittings, at least 2, with no spacing wider than `max_fitting_distance`, 180 mm), `normal` (default) or `maximum`, all built on the fitting spacing (`peg_spacing`, or the default of the connector); every fitting keeps at least `fitting_edge_clearance` (3 mm) free to both sides of the back block. `bottom_type = "none"` leaves the floor out entirely, for hanging tools such as pliers through the open bottom.
 
+**Lid (optional, off by default):** `lid_enabled` adds a friction-fit lid, placed beside the bin upside down so it prints without supports. The top plate follows the bin's outer outline and has a small grip tab on the front edge (`lid_tab`, on by default); on low bins, where the back block rises above the rim, it leaves that raised back free. A thin skirt underneath fits inside the bin with `lid_clearance` per side (default 0.25 mm; raise it if the lid is too tight, lower it if it is loose). On low bins the skirt is open at the back, so the lid hinges against the raised back: put the back edge in first, press the front down, and lift it off by the front. `lid_thickness` sets the top plate (2 mm) and `lid_skirt_depth` how far the skirt reaches into the bin (5 mm). Design: [doc/lid-design.md](doc/lid-design.md).
+
 ## Folders
 
 | Path | Contents |
