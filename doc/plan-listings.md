@@ -253,8 +253,10 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
     exports of 2026-12-19; 41 mm kept 0.3 mm). The back block now keeps 3 mm behind the screw
     head. Bins too narrow for the screw head (11 mm) now have one screw above the rim, because the
     head cut the front wall open; at 21 mm the recess no longer thins the front wall. The
-    listing SCAD and all 16 3MF files were made again locally and measured. Still to do:
-    replace the SCAD, the 16 profiles and the description in the live listing 3865354.
+    listing SCAD and all 16 3MF files were made again locally and measured. Edit draft
+    11464858 of the live listing 3865354 has the new SCAD, 16 profiles, the images of the 8
+    small profiles and the description (checked after reload). NOT published yet: waiting for
+    the user.
 
 ### 14. Screws: upload and publish
 
@@ -361,3 +363,8 @@ Every listing also gets the tags `round bin`, `bin`, `organizer`, `wall storage`
 4. **Publish settings:** Original, Standard Digital File License, Public and Publish now are the
    defaults; check them, click "Opslaan" only, and ask the user before Publish. If Publish or
    Next does nothing, read the toast with `[role=alert], [role=status]`.
+
+**Replacing files in a live listing:** open the model page, menu "more" > Bewerken > Bewerken. In
+the edit draft every 3MF row has "Bestand vervangen" with its own file input: uploading there keeps
+the profile's name, description, image and statistics. Upload the new SCAD, then remove the old row.
+Only profile images that changed need step 3. Save every page, and publish after asking the user.
