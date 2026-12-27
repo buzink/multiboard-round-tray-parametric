@@ -44,3 +44,9 @@ Take 3 shots of each. Do not use Apple Clean Up or other AI edits; cropping and 
 - [ ] All bins are level and sharp, and no contents hide a bin.
 - [ ] No faces, addresses or labels with personal details in view.
 - [ ] Location data removed on export.
+
+## Renders
+
+Until real photos exist, `export/listings/skadis/renders/` has a 3D render of each shot (made with
+`tools/skadis_renders/` in the `multiboard-bin-parametric` repo). Renders are model images, not real
+photos. The cover render uses another order: 81, 141, 61 on top, and 111, 51, notch below.
