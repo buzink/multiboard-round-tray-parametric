@@ -27,6 +27,10 @@ the lid's size:
 - the skirt is lid_clearance smaller per side than the cavity; on low bins it is open at the
   back and stops lid_skirt_depth before the back block;
 - the lid lies upside down on the bed, beside the bin, without touching it.
+
+Part 4 renders the bin with screws for every exported diameter and measures, in the mesh, how much
+material each screw head rests on: at least 3 mm all around every screw hole. With less, the head
+recess goes through the back wall and the screw does not hold the bin.
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -59,6 +63,16 @@ c = mounting_system == "snaps_multiboard" ? [multiboard_snap_base_cols, multiboa
     [peg_base_cols, peg_cols, peg_spacing_x, peg_like_mount_w];
 echo(str("LAYOUT ", peg_spacing_effective, " ", c[0], " ", c[1], " ", c[2], " ", c[3], " ",
     cube_width, " ", fitting_edge_clearance, " ", max_fitting_distance));
+"""
+
+
+SCREW_DIAMETERS = [11 + 10 * i for i in range(20)] + [400]
+MIN_SCREW_MATERIAL = 3.0  # mm between the bottom of the screw head recess and the back of the bin
+SCREW_TOL = 0.02  # mm; the recess is cut 0.01 mm deeper to avoid coincident faces
+
+SCREW_SCAD = """include <{scad}>
+echo(str("SCREWS ", peg_cols, " ", peg_spacing_x, " ", screw_row_count, " ", peg_spacing_effective, " ",
+    screw_top_row_z, " ", screw_hole_width, " ", screw_head_hole_width));
 """
 
 
@@ -198,9 +212,55 @@ def check_lid(lid_file, out_dir, bin_name):
     return errors
 
 
+def back_material(triangles, y, z):
+    """Thickness in mm of the last solid part along +x at (y, z), 0 when the ray hits nothing."""
+    hits = set()
+    for a, b, c in triangles:
+        if not (min(a[1], b[1], c[1]) <= y <= max(a[1], b[1], c[1])
+                and min(a[2], b[2], c[2]) <= z <= max(a[2], b[2], c[2])):
+            continue
+        det = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2])
+        if abs(det) < 1e-9:
+            continue
+        u = ((y - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (z - a[2])) / det
+        v = ((b[1] - a[1]) * (z - a[2]) - (y - a[1]) * (b[2] - a[2])) / det
+        if u >= 0 and v >= 0 and u + v <= 1:
+            x = a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0])
+            if x > 0:
+                hits.add(round(x, 4))
+    hits = sorted(hits)
+    return hits[-1] - hits[-2] if len(hits) >= 2 else 0
+
+
+def check_screws(screw_file, out_dir, case):
+    diameter, mode = case
+    out = Path(out_dir) / f"screws-{diameter}-{mode}.stl"
+    result = openscad(["-o", str(out), "--export-format", "asciistl",
+                       "-D", 'mounting_system="screws"', "-D", f'number_of_fittings="{mode}"',
+                       "-D", f"inner_diameter={diameter}", str(screw_file)])
+    errors = [line for line in result.stderr.splitlines()
+              if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
+    match = re.search(r"SCREWS ([^\"]+)", result.stderr)
+    if errors or not match or not out.exists():
+        return errors or ["no screw values echoed"]
+    cols, pitch, rows, row_pitch, top_z, hole_d, head_d = map(float, match.group(1).split())
+    points = stl_vertices(out)
+    triangles = [points[i:i + 3] for i in range(0, len(points), 3)]
+    ring = (hole_d + head_d) / 4  # halfway between the edge of the hole and the edge of the head
+    for col, row in product(range(int(cols)), range(int(rows))):
+        y0, z0 = (col - (cols - 1) / 2) * pitch, top_z - row * row_pitch
+        angles = [math.radians(7 + 30 * i) for i in range(12)]
+        material = min(back_material(triangles, y0 + ring * math.cos(a), z0 + ring * math.sin(a))
+                       for a in angles)
+        if material < MIN_SCREW_MATERIAL - SCREW_TOL:
+            errors.append(f"{material:.2f} mm behind the screw head at y {y0:g}, z {z0:g}, "
+                          f"expected {MIN_SCREW_MATERIAL:g}")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-render", action="store_true", help="skip part 2 (renders)")
+    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 4 (renders)")
     args = parser.parse_args()
     jobs = os.cpu_count() or 4
     failed = 0
@@ -233,6 +293,16 @@ def main():
                     failed += 1
                     print("FAIL lid", name, "-", "; ".join(problems[:3]))
             print(f"Lid: {sum(1 for p in lid_results if not p)}/{len(LID_BINS)} cases pass")
+            screw_file = Path(tmp) / "screws.scad"
+            screw_file.write_text(SCREW_SCAD.format(scad=SCAD))
+            screw_cases = list(product(SCREW_DIAMETERS, MODES))
+            with ThreadPoolExecutor(jobs) as pool:
+                screw_results = list(pool.map(lambda c: check_screws(screw_file, tmp, c), screw_cases))
+            for case, problems in zip(screw_cases, screw_results):
+                if problems:
+                    failed += 1
+                    print("FAIL screws", *case, "-", "; ".join(problems[:3]))
+            print(f"Screws: {sum(1 for p in screw_results if not p)}/{len(screw_cases)} cases pass")
     sys.exit(1 if failed else 0)
 
 

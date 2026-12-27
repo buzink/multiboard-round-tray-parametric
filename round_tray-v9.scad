@@ -307,16 +307,6 @@ cube_width     = max(diameter / 2, single_mount_width + 2 * rail_side_clearance)
 cube_x = sqrt(max(0, inner_radius * inner_radius - (cube_width / 2) * (cube_width / 2)));
 cube_depth_base= max(diameter / 10, wall_thickness * 2); // tenth of the diameter, minimum 10 mm
 cube_depth_nominal = (mounting_system == "multiconnect") ? cube_depth_base + 2.5 : cube_depth_base;
-center_depth_required =
-    (mounting_system == "rails_lite_multibin") ? rail_slot_depth + 1 :
-    (mounting_system == "multiconnect") ? multiconnect_slot_depth + 1 :
-    (mounting_system == "push_fit_multiboard") ? push_fit_mount_depth + 1 :
-    (mounting_system == "snaps_multiboard") ? multiboard_snap_depth + 1 :
-    (mounting_system == "opengrid_snap") ? opengrid_snap_thickness + 1 :
-    0;
-cube_depth     = (center_depth_required > 0)
-    ? max(cube_depth_nominal, inner_radius - cube_x + center_depth_required)
-    : cube_depth_nominal;
 // Largest spacing in mm between neighbouring fittings for the minimum setting.
 max_fitting_distance = 180;
 // Pitch for a row or column of fittings. span is the length the fittings are spread over, extent the
@@ -346,6 +336,21 @@ function mount_pitch_span(span, width) = span - width - 2 * fitting_edge_clearan
 peg_base_cols  = mount_cols(cube_width, peg_like_mount_w, peg_spacing_effective, 2 * peg_like_mount_d + 2);
 peg_spacing_x  = (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard" || mounting_system == "multiconnect" || mounting_system == "screws") ? fitting_pitch(peg_base_cols, mount_pitch_span(cube_width, peg_like_mount_w)) : peg_spacing_effective;
 peg_cols       = mount_cols(cube_width, peg_like_mount_w, peg_spacing_x, 2 * peg_like_mount_d + 2); // number of vertical peg columns
+screw_head_slot_depth = 2;   // depth of the screw head recess in the back wall
+screw_head_min_material = 3; // minimum material in mm between that recess and the back of the bin
+// Inner wall position at the screw column nearest to the middle, where the back block is thinnest.
+inner_wall_x_screws = sqrt(max(0, inner_radius * inner_radius - pow((peg_cols % 2 == 0) ? peg_spacing_x / 2 : 0, 2)));
+center_depth_required =
+    (mounting_system == "rails_lite_multibin") ? rail_slot_depth + 1 :
+    (mounting_system == "multiconnect") ? multiconnect_slot_depth + 1 :
+    (mounting_system == "push_fit_multiboard") ? push_fit_mount_depth + 1 :
+    (mounting_system == "snaps_multiboard") ? multiboard_snap_depth + 1 :
+    (mounting_system == "opengrid_snap") ? opengrid_snap_thickness + 1 :
+    (mounting_system == "screws") ? inner_wall_x_screws - inner_radius + screw_head_slot_depth + screw_head_min_material :
+    0;
+cube_depth     = (center_depth_required > 0)
+    ? max(cube_depth_nominal, inner_radius - cube_x + center_depth_required)
+    : cube_depth_nominal;
 rail_base_cols = mount_cols(cube_width, rail_back_width, peg_spacing_effective);
 rail_spacing_x = (mounting_system == "rails_lite_multibin") ? fitting_pitch(rail_base_cols, mount_pitch_span(cube_width, rail_back_width)) : peg_spacing_effective;
 rail_cols      = mount_cols(cube_width, rail_back_width, rail_spacing_x); // number of rail columns with side clearance at the back wall
@@ -393,8 +398,6 @@ screw_top_row_z = cube_height - screw_row_offset - screw_head_hole_width / 2;
 screw_bottom_row_z = screw_top_row_z - peg_spacing_effective;
 screw_two_rows_fit = (cube_height - bottom_thickness_safe) >= (screw_head_hole_width + peg_spacing_effective + 2 * screw_row_offset);
 screw_row_count = screw_two_rows_fit ? 2 : 1;
-
-screw_head_slot_depth = 2;
 
 // Lid. The skirt is a thin ring along the inner wall, lid_clearance smaller per side. On low bins
 // the back block rises above the rim (the raised back), so the top plate leaves it free with
