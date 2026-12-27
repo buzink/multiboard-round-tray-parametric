@@ -4,7 +4,7 @@ This ecosystem produces production-grade, FDM-printable OpenSCAD models.
 
 ## AI agent Guidelines
 - **TDD Requirement:** AI agents must render the updated code iteratively. Always render each mounting method. Code is only finished when each mounting method renders without errors or warnings.
-- **Fitting check:** After every change to `round_tray-v9.scad`, run `python3 tools/check_fittings.py` (about 30 seconds). It checks the fitting layout rules (grid pitch, number of fittings, 3 mm edge clearance), renders every mounting system and measures that at least 3 mm of material is left behind every screw head. Code is only finished when it passes; add a case to it when a new rule or bug comes up.
+- **Fitting check:** After every change to `round_tray-v9.scad`, run `python3 tools/check_fittings.py` (about 30 seconds). It checks the fitting layout rules (grid pitch, number of fittings, 3 mm edge clearance), renders every mounting system and measures that at least 3 mm of material is left behind every screw head and that the front wall stays whole. Code is only finished when it passes; add a case to it when a new rule or bug comes up.
 - **Visual Evidence:** The QA Agent MUST capture a screenshot for final verification.
 - **American English:** Always use American English for spelling.
 

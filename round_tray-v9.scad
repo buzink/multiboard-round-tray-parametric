@@ -219,7 +219,13 @@ peg_spacing_default =
 peg_spacing_effective = (peg_spacing == 0) ? peg_spacing_default : peg_spacing;
 // Two-peg mounts (round and MultiBoard pegs) are drawn for a 25 mm vertical pitch; a larger peg spacing moves the lower peg down, so the back block grows with it.
 peg_pair_extra_height = (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard") ? max(0, peg_spacing_effective - 25) : 0;
-cube_height    = max(((mounting_system == "screws") ? 50 : (mounting_system == "pegs_multiboard" && multiboard_generation == "simplicity") ? 37 : 35) + peg_pair_extra_height, height);  // cube height: total height with a minimum of 50 mm for screws, 37 mm for Simplicity PegClicks, otherwise 35 mm, plus the extra peg spacing for two-peg mounts
+screw_hole_width = screw_width + 0.2;
+screw_head_hole_width = screw_head_width + 0.2;
+screw_row_offset = 2; // free space in mm above the top screw head, and below it when the screw is above the rim
+// A bin too narrow for the screw head (with 1 mm of play) gets one screw above the rim, so the head does not cut the front wall open.
+screw_above_rim = mounting_system == "screws" && inner_diameter < screw_head_hole_width + 1;
+cube_height    = screw_above_rim ? height + screw_head_hole_width + 2 * screw_row_offset :
+    max(((mounting_system == "screws") ? 50 : (mounting_system == "pegs_multiboard" && multiboard_generation == "simplicity") ? 37 : 35) + peg_pair_extra_height, height);  // cube height: total height with a minimum of 50 mm for screws, 37 mm for Simplicity PegClicks, otherwise 35 mm, plus the extra peg spacing for two-peg mounts
 extended_notch_max_depth = inner_diameter + wall_thickness;
 extended_notch_depth_safe = min(max(extended_notch_depth, 0), extended_notch_max_depth);
 bottom_pattern_ring_width = 3.6;
@@ -274,8 +280,6 @@ multiboard_cols = max(0, ceil(multiboard_grid_extent / multiboard_cell_size) + 1
 multiboard_rows = max(0, ceil(multiboard_grid_extent / multiboard_cell_size) + 1);
 peg_like_mount_d = (mounting_system == "screws") ? screw_width : peg_d_base;
 rail_back_width = 17;  // widest rail cavity width at the back wall
-screw_hole_width = screw_width + 0.2;
-screw_head_hole_width = screw_head_width + 0.2;
 // Minimum distance in mm between the edge of a fitting and the side of the back block, on both sides.
 fitting_edge_clearance = 3;
 rail_side_clearance = fitting_edge_clearance; // minimum clearance between rail cavity and cube side wall
@@ -393,11 +397,10 @@ skadis_top_row_start_z = (skadis_rows > 1)
     ? skadis_top_row_anchor_z
     : min(skadis_top_row_anchor_z, max(skadis_hook_bottom_extent, skadis_mid_z));
 screw_head_opening_relief = 20.6;
-screw_row_offset = 2;
 screw_top_row_z = cube_height - screw_row_offset - screw_head_hole_width / 2;
 screw_bottom_row_z = screw_top_row_z - peg_spacing_effective;
 screw_two_rows_fit = (cube_height - bottom_thickness_safe) >= (screw_head_hole_width + peg_spacing_effective + 2 * screw_row_offset);
-screw_row_count = screw_two_rows_fit ? 2 : 1;
+screw_row_count = (screw_two_rows_fit && !screw_above_rim) ? 2 : 1;
 
 // Lid. The skirt is a thin ring along the inner wall, lid_clearance smaller per side. On low bins
 // the back block rises above the rim (the raised back), so the top plate leaves it free with
@@ -506,11 +509,13 @@ module screw_hole_negative(z_pos) {
 
 module screw_head_negative(y_pos, z_pos) {
     inner_wall_x = sqrt(inner_radius * inner_radius - y_pos * y_pos);
+    // Start no further forward than the middle of the bin, so the recess never reaches the front wall.
+    relief = min(screw_head_opening_relief, inner_wall_x);
 
     translate([inner_wall_x - 0.01, 0, z_pos])
         rotate([0, 90, 0])
-            translate([0, 0, -screw_head_opening_relief])
-                cylinder(h = screw_head_opening_relief + screw_head_slot_depth + 0.02, d = screw_head_hole_width, $fn = 48);
+            translate([0, 0, -relief])
+                cylinder(h = relief + screw_head_slot_depth + 0.02, d = screw_head_hole_width, $fn = 48);
 }
 
 module honeycomb_bottom_negative() {

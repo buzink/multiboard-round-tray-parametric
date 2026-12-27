@@ -30,7 +30,9 @@ the lid's size:
 
 Part 4 renders the bin with screws for every exported diameter and measures, in the mesh, how much
 material each screw head rests on: at least 3 mm all around every screw hole. With less, the head
-recess goes through the back wall and the screw does not hold the bin.
+recess goes through the back wall and the screw does not hold the bin. It also checks that the head
+recess leaves the front wall whole, and that a bin too narrow for the screw head has its one screw
+above the rim. Small bins are checked at the lowest and highest exported height too.
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -67,12 +69,15 @@ echo(str("LAYOUT ", peg_spacing_effective, " ", c[0], " ", c[1], " ", c[2], " ",
 
 
 SCREW_DIAMETERS = [11 + 10 * i for i in range(20)] + [400]
+SCREW_CASES = ([(d, m, 40) for d in SCREW_DIAMETERS for m in ["minimum", "normal", "maximum"]]
+               + [(d, "normal", h) for d in [11, 16, 17, 21, 31] for h in [3, 100]])
 MIN_SCREW_MATERIAL = 3.0  # mm between the bottom of the screw head recess and the back of the bin
 SCREW_TOL = 0.02  # mm; the recess is cut 0.01 mm deeper to avoid coincident faces
 
 SCREW_SCAD = """include <{scad}>
 echo(str("SCREWS ", peg_cols, " ", peg_spacing_x, " ", screw_row_count, " ", peg_spacing_effective, " ",
-    screw_top_row_z, " ", screw_hole_width, " ", screw_head_hole_width));
+    screw_top_row_z, " ", screw_hole_width, " ", screw_head_hole_width, " ", height, " ",
+    bottom_thickness_safe, " ", wall_thickness));
 """
 
 
@@ -233,17 +238,19 @@ def back_material(triangles, y, z):
 
 
 def check_screws(screw_file, out_dir, case):
-    diameter, mode = case
-    out = Path(out_dir) / f"screws-{diameter}-{mode}.stl"
+    diameter, mode, inner_height = case
+    out = Path(out_dir) / f"screws-{diameter}-{mode}-{inner_height}.stl"
     result = openscad(["-o", str(out), "--export-format", "asciistl",
                        "-D", 'mounting_system="screws"', "-D", f'number_of_fittings="{mode}"',
-                       "-D", f"inner_diameter={diameter}", str(screw_file)])
+                       "-D", f"inner_diameter={diameter}", "-D", f"inner_height={inner_height}",
+                       str(screw_file)])
     errors = [line for line in result.stderr.splitlines()
               if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
     match = re.search(r"SCREWS ([^\"]+)", result.stderr)
     if errors or not match or not out.exists():
         return errors or ["no screw values echoed"]
-    cols, pitch, rows, row_pitch, top_z, hole_d, head_d = map(float, match.group(1).split())
+    (cols, pitch, rows, row_pitch, top_z, hole_d, head_d, rim_z, floor_z,
+     wall) = map(float, match.group(1).split())
     points = stl_vertices(out)
     triangles = [points[i:i + 3] for i in range(0, len(points), 3)]
     ring = (hole_d + head_d) / 4  # halfway between the edge of the hole and the edge of the head
@@ -255,6 +262,15 @@ def check_screws(screw_file, out_dir, case):
         if material < MIN_SCREW_MATERIAL - SCREW_TOL:
             errors.append(f"{material:.2f} mm behind the screw head at y {y0:g}, z {z0:g}, "
                           f"expected {MIN_SCREW_MATERIAL:g}")
+    if diameter < head_d and (rows != 1 or top_z - head_d / 2 < rim_z):
+        errors.append("the screw head does not fit in the bin, but the screw is not above the rim")
+    # The front wall seen from the front, at five heights across the width of the screw head.
+    mirrored = [[(-x, y, z) for x, y, z in t] for t in triangles]
+    half = min(head_d, diameter) / 2 - 0.3
+    heights = [floor_z + (rim_z - floor_z) * f for f in (0.07, 0.3, 0.5, 0.7, 0.93)]
+    front = min(back_material(mirrored, half * f + 0.01, z) for f in (0, 0.5, 0.9) for z in heights)
+    if front < wall - SCREW_TOL:
+        errors.append(f"front wall is {front:.2f} mm thick, expected {wall:g}")
     return errors
 
 
@@ -295,14 +311,13 @@ def main():
             print(f"Lid: {sum(1 for p in lid_results if not p)}/{len(LID_BINS)} cases pass")
             screw_file = Path(tmp) / "screws.scad"
             screw_file.write_text(SCREW_SCAD.format(scad=SCAD))
-            screw_cases = list(product(SCREW_DIAMETERS, MODES))
             with ThreadPoolExecutor(jobs) as pool:
-                screw_results = list(pool.map(lambda c: check_screws(screw_file, tmp, c), screw_cases))
-            for case, problems in zip(screw_cases, screw_results):
+                screw_results = list(pool.map(lambda c: check_screws(screw_file, tmp, c), SCREW_CASES))
+            for case, problems in zip(SCREW_CASES, screw_results):
                 if problems:
                     failed += 1
                     print("FAIL screws", *case, "-", "; ".join(problems[:3]))
-            print(f"Screws: {sum(1 for p in screw_results if not p)}/{len(screw_cases)} cases pass")
+            print(f"Screws: {sum(1 for p in screw_results if not p)}/{len(SCREW_CASES)} cases pass")
     sys.exit(1 if failed else 0)
 
 

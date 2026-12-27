@@ -251,8 +251,10 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
   - Result: 2026-12-19: 16 3MF files without warnings, profile images and contact sheet checked, `doc/listing-screws-description.html` written.
   - Fix: 2026-12-27: the screw head recess went through the back wall (51, 61 and 71 mm in the
     exports of 2026-12-19; 41 mm kept 0.3 mm). The back block now keeps 3 mm behind the screw
-    head. The listing SCAD and all 16 3MF files were made again locally and measured. Still to
-    do: replace the SCAD and the 16 profiles in the live listing 3865354.
+    head. Bins too narrow for the screw head (11 mm) now have one screw above the rim, because the
+    head cut the front wall open; at 21 mm the recess no longer thins the front wall. The
+    listing SCAD and all 16 3MF files were made again locally and measured. Still to do:
+    replace the SCAD, the 16 profiles and the description in the live listing 3865354.
 
 ### 14. Screws: upload and publish
 
