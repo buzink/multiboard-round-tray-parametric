@@ -118,6 +118,7 @@ user's wishes):
   as the cover: the bin is not mounted and the hooks are not visible. Do not use the
   "mounted" version from the same day (IMG_0736): Apple Clean Up replaced the table with
   generated pegboard. A photo of a bin that really hangs on SKÅDIS is still needed.
+  See `doc/photo-list-skadis.md`.
 - **Description:** `doc/listing-<key>-description.html`, derived from
   `doc/listing-snaps-description.html`. First sentence in bold says which boards the bins
   are for (Simplicity listings: "Please note: these bins are for MultiBoard Simplicity
