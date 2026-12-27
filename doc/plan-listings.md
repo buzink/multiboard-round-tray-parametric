@@ -113,6 +113,11 @@ user's wishes):
   `tools/render_listing_images.py <key>` and the infographics `images/round-tray-notch.jpg`,
   `round-tray-bottom-types.jpg`, `round-tray-magnets.jpg`. No connector-comparison image
   (`round-tray-mounting-systems.jpg`) and not only AI or render images.
+- **Extra photo for `skadis`:** `images/photos/grinder-on-table.jpeg`, a round bin with a
+  coffee grinder on a table in front of a SKÅDIS board. Use it as an extra real photo, not
+  as the cover: the bin is not mounted and the hooks are not visible. Do not use the
+  "mounted" version from the same day (IMG_0736): Apple Clean Up replaced the table with
+  generated pegboard. A photo of a bin that really hangs on SKÅDIS is still needed.
 - **Description:** `doc/listing-<key>-description.html`, derived from
   `doc/listing-snaps-description.html`. First sentence in bold says which boards the bins
   are for (Simplicity listings: "Please note: these bins are for MultiBoard Simplicity
