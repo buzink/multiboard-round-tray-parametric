@@ -255,8 +255,8 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
     head cut the front wall open; at 21 mm the recess no longer thins the front wall. The
     listing SCAD and all 16 3MF files were made again locally and measured. Edit draft
     11464858 of the live listing 3865354 has the new SCAD, 16 profiles, the images of the 8
-    small profiles and the description (checked after reload). NOT published yet: waiting for
-    the user.
+    small profiles and the description (checked after reload). Submitted for publishing on
+    2026-12-27 after the user's yes; status then: Verifying.
 
 ### 14. Screws: upload and publish
 
