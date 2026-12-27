@@ -366,5 +366,5 @@ Every listing also gets the tags `round bin`, `bin`, `organizer`, `wall storage`
 
 **Replacing files in a live listing:** open the model page, menu "more" > Bewerken > Bewerken. In
 the edit draft every 3MF row has "Bestand vervangen" with its own file input: uploading there keeps
-the profile's name, description, image and statistics. Upload the new SCAD, then remove the old row.
+the profile's name, description and image (statistics: not checked yet). Upload the new SCAD, then remove the old row.
 Only profile images that changed need step 3. Save every page, and publish after asking the user.
