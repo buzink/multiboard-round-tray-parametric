@@ -256,7 +256,7 @@ _Publish after the Simplicity snaps and PegClicks bin listings (see Priority at 
     listing SCAD and all 16 3MF files were made again locally and measured. Edit draft
     11464858 of the live listing 3865354 has the new SCAD, 16 profiles, the images of the 8
     small profiles and the description (checked after reload). Submitted for publishing on
-    2026-12-27 after the user's yes; status then: Verifying.
+    2026-12-27 after the user's yes. A few minutes later the public page served the new SCAD and profiles (same profile IDs and download count), while Publish Manager still said Verifying.
 
 ### 14. Screws: upload and publish
 
@@ -366,5 +366,5 @@ Every listing also gets the tags `round bin`, `bin`, `organizer`, `wall storage`
 
 **Replacing files in a live listing:** open the model page, menu "more" > Bewerken > Bewerken. In
 the edit draft every 3MF row has "Bestand vervangen" with its own file input: uploading there keeps
-the profile's name, description and image (statistics: not checked yet). Upload the new SCAD, then remove the old row.
+the profile's name, description and image (profile IDs and the model's download count stay too). Upload the new SCAD, then remove the old row.
 Only profile images that changed need step 3. Save every page, and publish after asking the user.
