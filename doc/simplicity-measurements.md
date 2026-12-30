@@ -1,5 +1,7 @@
 # MultiBoard Simplicity update: measurements of the new plates
 
+> **Update, 31 Dec 2026:** the snaps and plate holes are now drawn to the exact dimensions of the official files, and `tests/` compares them. Corrections to the text below: the thread has a pitch of 3.125 mm (not 3), also on the original plates; the original plates in the MultiBuild library are 6.2 mm thick (not 6.4); and the `original` snaps, pegs and bottom no longer have the v8 geometry.
+
 Measured on 18 Dec 2026 from the official STL files (version 1.0.0), downloaded from multibuild.io:
 
 | File in `reference/simplicity/` | Original download |
