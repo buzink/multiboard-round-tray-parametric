@@ -18,6 +18,7 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 | `round_tray-v9.json` | OpenSCAD Customizer parameter sets for the model. |
 | `customizer.json` | Settings for the web customizer ([parametric-3d-models](https://github.com/buzink/parametric-3d-models)): title, image, presets, BOSL2 version and which settings to hide. |
 | `tools/` | `generate_round_tray_multi_plate_3mf.py` (batch export to multi-plate 3MF/STL), `compare_plates.py` and `inspect_3mf.py` (inspect a generated 3MF). `tools/debug/` holds old test and debug scripts. |
+| `tests/` | Tests that compare every connector with the official models. |
 | `templates/` | Bambu Studio project templates for the A1 and A1 mini, used by the generator. |
 | `images/` | MakerWorld images and their Photoshop sources. `_<mounting_system>.jpeg` are used by the generator for the export pages. |
 | `doc/` | MakerWorld descriptions, attachment guide and to-do list. |
@@ -35,6 +36,29 @@ Mounting systems: round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), Mul
 python3 -m venv .venv
 .venv/bin/pip install pillow
 ```
+
+## Connectors and their tests
+
+Every connector is drawn to the official model, and the tests keep it that way:
+
+```sh
+python3 -m unittest discover tests                    # about 5 seconds, needs OpenSCAD and BOSL2
+CONNECTORS_VERBOSE=1 python3 -m unittest discover tests   # also prints the measured differences
+```
+
+The tests render complete bins and shoot a grid of rays through each connector, where it sits on the bin. The stretches inside the plastic must match those of the official model within 0.05 mm on every ray and 0.005 mm on average (threads in a MultiBoard bottom: 0.2 and 0.04 mm). So a connector that has the wrong size, is mounted back to front or sits at the wrong depth makes a test fail. They also check that every mesh is watertight, that the lower rows and (on the rectangular bin) the other walls are right, and that both bin repositories have the same connectors.
+
+| Connector | Official model (put it in `reference/`, which is not in git) |
+|---|---|
+| Original MultiBoard snaps, pegs, push-fit and plate holes, Multibin Lite rail | MultiBuild, Original library, Remixing Files: parts 994667, 994661, 994668, 994663 and 1142254 |
+| MultiBoard Simplicity snaps, PegClick and plate | MultiBuild: parts 3017308, 3015469, 3012897 and 3012255 |
+| Multiconnect v2 slot | David D, [Printables 1008622](https://www.printables.com/model/1008622) (CC BY) |
+| openGrid snaps | David D, [MakerWorld 1179191](https://makerworld.com/models/1179191) (CC BY) |
+| SKÅDIS hooks, round pegs | No official drawing; checked against the measured size of the board: slots of 5 x 15 mm, 40 mm apart, in a 5 mm board; round holes of 1/4 inch |
+
+Known differences, on purpose: the Simplicity snaps have a plain bore instead of the thread, without the marks on the front, and there is no official 4 mm openGrid snap (ours is the 3.4 mm Lite snap with 0.6 mm added at the end in the board).
+
+`tests/official_connectors.json` holds only measurements. `python3 tools/measure_official_connectors.py` makes it again from the files in `reference/`, for a new version of an official model; copy it to the other repository.
 
 ## Web customizer
 
