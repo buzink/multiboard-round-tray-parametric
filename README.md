@@ -56,7 +56,9 @@ The tests render complete bins and shoot a grid of rays through each connector, 
 | openGrid snaps | David D, [MakerWorld 1179191](https://makerworld.com/models/1179191) (CC BY) |
 | SKÅDIS hooks, round pegs | No official drawing; checked against the measured size of the board: slots of 5 x 15 mm, 40 mm apart, in a 5 mm board; round holes of 1/4 inch |
 
-Known differences, on purpose: the Simplicity snaps have a plain bore instead of the thread, without the marks on the front, and there is no official 4 mm openGrid snap (ours is the 3.4 mm Lite snap with 0.6 mm added at the end in the board).
+Known differences, on purpose: the Simplicity snaps have a plain bore instead of the thread, without the marks on the front.
+
+openGrid bins have one row of Directional snaps at the top, for standard 6.8 mm boards. In a test print (2026-12-31) only this snap held; the Symmetric and Lite snaps came out of the board at once and are gone. The snap tilts into the board, top first, so a second row below it would not go in.
 
 `tests/official_connectors.json` holds only measurements. `python3 tools/measure_official_connectors.py` makes it again from the files in `reference/`, for a new version of an official model; copy it to the other repository.
 
