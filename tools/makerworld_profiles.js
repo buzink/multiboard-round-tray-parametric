@@ -14,7 +14,7 @@ window.__open = async (i) => {
   const notch = /-notch/.test(stem); const h = (stem.match(/-h(\d+)/) || [])[1]; const small = plates == 14;
   if (small !== /_small$/.test(stem)) return { err: 'plate mismatch ' + stem + ' ' + plates };
   const name = `${notch ? 'Notch' : 'No notch'}, height ${h} mm, sizes ${small ? '11-141' : '151-201'} mm`;
-  const desc = `<p>Round bin v9 for ${__cfg.board}, ${__cfg.connector}.</p><p>${notch ? 'With a notch in the front wall' : 'No notch'}, inside height ${h} mm, inner diameters ${small ? '11 to 141' : '151 to 201'} mm (one size per plate). ${small ? 'For A1 mini and larger printers.' : 'For A1 and larger printers.'}</p><p>0.2mm layer, 3 walls, 15% infill</p>`;
+  const desc = `<p>Round bin v9 for ${__cfg.board}, ${__cfg.connector}.</p><p>${notch ? 'With a notch in the front wall' : 'No notch'}, inside height ${h} mm, inner diameters ${small ? '11 to 141' : '151 to 201'} mm (one size per plate). ${small ? 'For A1 mini and larger printers.' : 'For A1 and larger printers.'}</p><p>0.2mm layer, 3 walls, 15% infill${__cfg.support ? ', supports' : ''}</p>`;
   const ni = dr.querySelector('input[type=text]'); ni.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(ni, name); ni.dispatchEvent(new Event('input', { bubbles: true })); ni.blur();
   dr.querySelector('.ck-editor__editable').ckeditorInstance.setData(desc);
   dr.querySelector('input[type=file]').setAttribute('aria-label', 'PROFILEIMG');
@@ -31,6 +31,22 @@ window.__removeOld = async () => {
     const ok = dl && [...dl.querySelectorAll('button')].find(b => b.innerText.trim() == 'Verwijderen'); if (ok) { ok.click(); await __sleep(800); }
   }
   const left = __picImgs(); return left.length + ' left, old remaining: ' + left.filter(x => __oldSrcs.includes(x.src)).length;
+};
+// One upload for all profile images: put every __mw.jpeg in the input that __stageInput() adds (aria-label STAGE),
+// then run __all(). It opens each profile, sets name and description, and replaces its image.
+window.__stageInput = () => { const e = document.createElement('input'); e.type = 'file'; e.multiple = true; e.setAttribute('aria-label', 'STAGE'); e.id = 'stage'; e.style.cssText = 'position:fixed;top:0;left:0;z-index:9999'; document.body.prepend(e); return 'stage ready'; };
+window.__useStaged = (stem) => {
+  const f = [...document.getElementById('stage').files].find(x => x.name.startsWith(stem + '.3mf')); if (!f) return 'NO FILE ' + stem;
+  const t = new DataTransfer(); t.items.add(f); const i = __drawer().querySelector('input[type=file]'); i.files = t.files; i.dispatchEvent(new Event('change', { bubbles: true })); return 'set';
+};
+window.__log = [];
+window.__all = async (from = 0, to = 16) => {
+  for (let i = from; i < to; i++) {
+    const o = await __open(i); if (o.err) { __log.push(o.err); return; }
+    const u = __useStaged(o.stem); if (u != 'set') { __log.push(u); return; }
+    const r = await __removeOld(), s = await __save(); __log.push(`${i} ${o.name} | ${r} | ${s}`); if (s != 'saved' || !/^1 left/.test(r)) return; await __sleep(500);
+  }
+  __log.push('DONE');
 };
 window.__save = async () => {
   const btn = () => __drawer() && [...__drawer().querySelectorAll('button')].filter(b => b.innerText.trim() == 'Opslaan').pop();
