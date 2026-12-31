@@ -58,7 +58,7 @@ The tests render complete bins and shoot a grid of rays through each connector, 
 
 Known differences, on purpose: the Simplicity snaps have a plain bore instead of the thread, without the marks on the front.
 
-openGrid bins have one row of Directional snaps at the top, for standard 6.8 mm boards. In a test print (2026-12-31) only this snap held; the Symmetric and Lite snaps came out of the board at once and are gone. The snap tilts into the board, top first, so a second row below it would not go in.
+openGrid bins are for standard 6.8 mm boards. The top row has Directional snaps, the rows below have Symmetric snaps. In a test print (2026-12-31) only the Directional snap held on its own, so a bin always has it; Lite snaps came out at once and are gone. The bin tilts into the board, top first, so Directional snaps in the lower rows would not go in. The openGrid print files have automatic support, with support blockers (`tools/opengrid_support.py`) on the bridges above the slots behind the springs: support in there could not be removed.
 
 `tests/official_connectors.json` holds only measurements. `python3 tools/measure_official_connectors.py` makes it again from the files in `reference/`, for a new version of an official model; copy it to the other repository.
 
