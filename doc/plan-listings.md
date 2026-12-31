@@ -367,4 +367,9 @@ Every listing also gets the tags `round bin`, `bin`, `organizer`, `wall storage`
 **Replacing files in a live listing:** open the model page, menu "more" > Bewerken > Bewerken. In
 the edit draft every 3MF row has "Bestand vervangen" with its own file input: uploading there keeps
 the profile's name, description and image (profile IDs and the model's download count stay too). Upload the new SCAD, then remove the old row.
+Check the file order first: listing 3851979 starts with h3-notch_medium.
+In the profiles step, `__stageInput()` and `__all()` of `tools/makerworld_profiles.js` replace all 16 profile images with
+one upload. Keep the live description and change only the lines that are outdated: it is not the same as the repo's.
+**Publish** asks whether the geometry changed: "Ja, maar andere gebruikers hoeven niet op de hoogte" sends no message.
+On 2026-12-31 the slice limit came after about 100 files, not 42; replacing the files of a draft is lost when it is reached, so do not save then.
 Only profile images that changed need step 3. Save every page, and publish after asking the user.
