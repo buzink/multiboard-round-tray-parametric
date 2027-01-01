@@ -371,5 +371,5 @@ Check the file order first: listing 3851979 starts with h3-notch_medium.
 In the profiles step, `__stageInput()` and `__all()` of `tools/makerworld_profiles.js` replace all 16 profile images with
 one upload. Keep the live description and change only the lines that are outdated: it is not the same as the repo's.
 **Publish** asks whether the geometry changed: "Ja, maar andere gebruikers hoeven niet op de hoogte" sends no message.
-On 2026-12-31 the slice limit came after about 100 files, not 42; replacing the files of a draft is lost when it is reached, so do not save then.
+On 2026-12-31 the slice limit came after about 100 files, not 42; replacing the files of a draft is lost when it is reached, so do not save then. The limit does not reset at midnight in the Netherlands: on 2027-01-01 at 13:00 it still held.
 Only profile images that changed need step 3. Save every page, and publish after asking the user.
